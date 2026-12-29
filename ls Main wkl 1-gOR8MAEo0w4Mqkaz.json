@@ -1,0 +1,33 @@
+{
+  "id": "gOR8MAEo0w4Mqkaz",
+  "name": "ls Main wkl 1",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-11-08T07:04:56.654Z",
+  "updatedAt": "2026-11-08T07:04:56.654Z",
+  "isArchived": false,
+  "versionId": "ce568892-e97a-43d1-a30c-fe5517c86897",
+  "triggerCount": 0,
+  "nodes": [],
+  "connections": {},
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "gOR8MAEo0w4Mqkaz",
+      "projectId": "ivB3L5yjRIFJ3pLn",
+      "createdAt": "2026-11-08T07:04:56.654Z",
+      "updatedAt": "2026-11-08T07:04:56.654Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

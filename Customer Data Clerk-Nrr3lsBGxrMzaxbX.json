@@ -1,0 +1,1005 @@
+{
+  "id": "Nrr3lsBGxrMzaxbX",
+  "name": "Customer Data Clerk",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-21T05:39:15.987Z",
+  "updatedAt": "2026-10-02T05:56:27.267Z",
+  "isArchived": false,
+  "versionId": "329ddeea-4348-4f71-b757-b674bb48bd91",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tracffic \non schdule get 20 files id, send through loop for batch processing 1per batch\nWatch for Invoice on drive\n\n\n\n* schedule trigger runs  every day at 9am, 10am, 11am &1pm\n*search drive for sales transaction images\n*get ids and passes through for processing\n* only unprocessed images live here to avoid duplicate processing.\n* email to notify when no files found on the drive **note** set up \"To\" in email",
+        "height": 709.5781339256318,
+        "width": 1028,
+        "color": 7
+      },
+      "id": "92555391-49ff-4390-ba2d-f3b94f7023c3",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -992,
+        608
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## converts markdown to json for proper logging\nmove to extracted/logged invoice to Avoid Duplication\n",
+        "height": 440,
+        "width": 826,
+        "color": 7
+      },
+      "id": "15b71643-855e-49f7-8b06-0ccde36a9647",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        672,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": []
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1FqLnbIITJb6947lP53O71JYM-QNiGVuquqlpMbgJc9VbotGHBVn6hmUaQiieOPqjDUhY52JU",
+          "mode": "list",
+          "cachedResultName": "subscription Form upload (File responses)",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1FqLnbIITJb6947lP53O71JYM-QNiGVuquqlpMbgJc9VbotGHBVn6hmUaQiieOPqjDUhY52JU"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        1120
+      ],
+      "id": "d514388f-bb9f-4502-950a-0666134c6776",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "y7lInstcZJU4dqIH",
+          "name": "Light opara"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -816,
+        944
+      ],
+      "id": "ffdcb1f9-1a0b-471e-9136-36599a53375b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1vb10D_CXPncD0zTnGVdkvhIYdJZ149gu",
+            "mode": "list",
+            "cachedResultName": "CUSTOMER FORM",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1vb10D_CXPncD0zTnGVdkvhIYdJZ149gu"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -592,
+        944
+      ],
+      "id": "30c99fe9-1fe9-4553-8b27-83771fd46d13",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8BWzimrGw8pJsT4b",
+          "name": "lightleo"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1088
+      ],
+      "id": "e40be6aa-66db-4098-b021-1e3b3cd66063",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        896
+      ],
+      "id": "69c18a82-03b4-4b4c-9ee0-4b91b948c056",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        144,
+        768
+      ],
+      "id": "830c2523-df72-4e03-91e0-002638664282",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "y7lInstcZJU4dqIH",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=you need to extract the information from the markdown, which appears to be a handwritten ledger or logbook recording transactions.\\\\n\\\\nThe markdown is a notebook page with columns. \nidentify the columns first.\\\\nColumns seem to be:\\\\n1. Date/Name/Quantity(?) - The first column is a bit messy. It has dates like \\\\\\\"3/10/24\\\\\\\", \\\\\\\"4/10/24 Fri\\\\\\\", \\\\\\\"5/10/24 Sat\\\\\\\". Below the dates, there are names. Some entries have numbers next to them.\\\\n2. Description/Service - E.g., \\\\\\\"Zip fix\\\\\\\", \\\\\\\"Bal payment\\\\\\\", \\\\\\\"Milan gluing\\\\\\\", \\\\\\\"Leather change/Repair\\\\\\\", \\\\\\\"heel change\\\\\\\", \\\\\\\"heel cap\\\\\\\", etc.\\\\n3. Amount - Numeric values, e.g., \\\\\\\"5,000\\\\\\\", \\\\\\\"30,000\\\\\\\", \\\\\\\"25,000\\\\\\\", etc.\\\\n4. Reference/Receipt number - E.g., \\\\\\\"POS/1773\\\\\\\", \\\\\\\"TFR/1774\\\\\\\", etc.\\\\n5. Date(?) - E.g., \\\\\\\"03/10\\\\\\\", \\\\\\\"19/10\\\\\\\", etc.\\\\n\\\\nLet's break down the entries by date.\\\\n\\\\n**Date: 3/10/24 (Thurs)**\\\\n| Name/Qty | Description | Amount | Ref | Date |\\\\n| :--- | :--- | :--- | :--- | :--- \n\nIf you cannot the information for a specific item, then leave blank and skip to the next. \n\n<markdown>{{ $json.text.markdown }}</markdown>"
+      },
+      "id": "31681844-dfda-42f7-99f8-2fe6601cdab2",
+      "name": "Apply Data Extraction Rules1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        1072,
+        112
+      ],
+      "typeVersion": 1.4,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download file').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xtMs_aVSG1zBxikYuKmYYSO3FsC9jiws",
+          "mode": "list",
+          "cachedResultName": "extracted customer details",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xtMs_aVSG1zBxikYuKmYYSO3FsC9jiws"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1328,
+        816
+      ],
+      "id": "b72e5509-4d5c-47c6-82ec-00a255e29a77",
+      "name": "Move file to finished/resolved folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8BWzimrGw8pJsT4b",
+          "name": "lightleo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        960,
+        256
+      ],
+      "id": "752aa369-132c-4851-81d9-d59121293b5c",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "DZUhuwoq7WBAd1mC",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        880
+      ],
+      "id": "930e1759-0651-4e97-8cb5-fd4058fb100f",
+      "name": "Wait",
+      "webhookId": "0b829a62-2f49-4ff7-8c45-07c05cdf9c2d"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemma-4-26b-a4b-it",
+          "mode": "list",
+          "cachedResultName": "models/gemma-4-26b-a4b-it"
+        },
+        "text": "=What's in this image?\nextract:\n{ \"customer_name\": \"\",\n\"Tel_No\": \"\",\n\"email address\": \"\", \n\"residential address\": \"\",\n\"types_of_items\": \"bag, wallet, shoe, belt, other items\",\n\"number of items\":\"\",\n\"spa treatment\": [],\n\"signature_is_present\": \"True||false\",\n\"Date_present\": \"\"\n}",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        128
+      ],
+      "id": "56455f3c-91d9-41df-9b3c-72cb87b19449",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8ThwjbFA7ss1hLCR",
+          "name": "lightleo gemini"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7d39672-2bb4-441c-abb9-d11c5c9d7418",
+              "name": "text.markdown",
+              "value": "={{ $json.content.parts}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        128
+      ],
+      "id": "348fff62-cc07-41c8-89e7-e297b3548ecc",
+      "name": "Edit Fields",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assuming the markdown text is in $input.item.json.output\nconst markdown = $input.first().json.text;\nconst lines = markdown.split('\\n').map(l => l.trim()).filter(l => l.length > 0);\n\n// Find lines that contain table pipes\nconst tableLines = lines.filter(l => l.startsWith('|') && l.endsWith('|'));\n\nif (tableLines.length < 2) {\n  throw new Error('No valid markdown table found in output.');\n}\n\n// Extract headers (first line)\nconst headers = tableLines[0]\n  .split('|')\n  .map(h => h.trim())\n  .filter(h => h.length > 0);\n\n// Skip header and separator line (index 0 and 1)\nconst rows = tableLines.slice(2);\n\n// Map rows to n8n items\nreturn rows.map(row => {\n  const values = row\n    .split('|')\n    .map(v => v.trim())\n    .filter((v, i, arr) => i > 0 && i < arr.length - 1); // remove outer empty splits\n  \n  let obj = {};\n  headers.forEach((header, index) => {\n    obj[header] = values[index] || '';\n  });\n  \n  return { json: obj };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        144
+      ],
+      "id": "68b6a868-5bca-4a0d-a40b-f8efbd3f303c",
+      "name": "Code in JavaScript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "##Download file to get binary data\n**first extracted image**\n1ONNS9gMihJwq8tY7h8OOR-Eig9Or6XVP ",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        64,
+        672
+      ],
+      "typeVersion": 1,
+      "id": "fd772bec-5ede-438e-b9fe-a2ed448118e0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## deduplicate\n#created a new folder for extracted image\n# Replace to finished folder with new folder name you have created\n**NOTE** move first extracted image id first (1ONNS9gMihJwq8tY7h8OOR-Eig9Or6XVP)",
+        "height": 528,
+        "width": 304,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        480
+      ],
+      "typeVersion": 1,
+      "id": "28e749fe-339b-4f37-bebb-e568c4f63b4b",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44522666,
+          "mode": "list",
+          "cachedResultName": "customer_staging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=44522666"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer_name": "={{ $json.output.customer_name }}",
+            "Tel_no": "={{ $json.output.Tel_No }}",
+            "Email_address": "={{ $json.output['email address'] }}",
+            "Residendial_address": "={{ $json.output['residential address'] }}",
+            "types_of_items": "={{ $json.output.types_of_items }}",
+            "number_of_items": "={{ $json.output['number of items'] }}",
+            "spa_treatment": "={{ $json.output['spa treatment'] }}",
+            "signature_is_present": "={{ $json.output.signature_is_present }}",
+            "Date_present": "={{ $json.output.Date_present }}"
+          },
+          "matchingColumns": [
+            "output"
+          ],
+          "schema": [
+            {
+              "id": "Customer_name",
+              "displayName": "Customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tel_no",
+              "displayName": "Tel_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_address",
+              "displayName": "Email_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Residendial_address",
+              "displayName": "Residendial_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "types_of_items",
+              "displayName": "types_of_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "number_of_items",
+              "displayName": "number_of_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "spa_treatment",
+              "displayName": "spa_treatment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "signature_is_present",
+              "displayName": "signature_is_present",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date_present",
+              "displayName": "Date_present",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        768
+      ],
+      "id": "01e96e0f-320b-45f5-a939-707da86dceb0",
+      "name": "Append to production sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## extract from image using gemma 4\n**LIMIT** \n30 RPM\n10K RPD\n\n**suggested error** \nOn error notify you or pass down to a fallback modelfor extraction",
+        "height": 336,
+        "width": 352,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "0bc66b46-2a53-45a8-b59d-3db0cacae8fb",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "sendTo": "lightleoopara@gmail.com",
+        "subject": "clergy notification",
+        "message": "=No file found on folder\nis the worked done?",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        1072
+      ],
+      "id": "f8fb2fb1-4606-4f4b-8611-3757ec22cc42",
+      "name": "Send a message",
+      "webhookId": "a122f380-eaea-4e5b-8eb3-8a7e19656a0f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        816,
+        1072
+      ],
+      "id": "d745573d-dd85-42ee-ac19-20b63e0a65d0",
+      "name": "Analyze image",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Proposed image extractor:**Ollama Local Model** \n**Requirement:**\n* this is based on system spec and downloaded model\n\n**API**\n* When using Ollama behind a proxy with authentication (such as Open WebUI), provide the Bearer token/API key here. This is not required for the default Ollama installation",
+        "height": 240,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        1072
+      ],
+      "typeVersion": 1,
+      "id": "e832930b-0458-429a-9752-53a8f5251bdb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "What's in this image?\nextract:\n{ \"customer_name\": \"\",\n\"Tel_No\": \"\",\n\"email address\": \"\", \n\"residential address\": \"\",\n\"types_of_items\": \"bag, wallet, shoe, belt, other items\",\n\"number of items\":\"\",\n\"spa treatment\": [],\n\"signature_is_present\": \"True||false\",\n\"Date_present\": \"\"\n}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "You do data entry, extracting clean precise data from the resource given to you,\nif data is unclear or cannot be seen properly leave empty (\"\")",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        768
+      ],
+      "id": "b4e4b1c4-8ca5-4466-91d0-3288c27f83c2",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"customer_name\": \"\",\n\"Tel_No\": \"\",\n\"email address\": \"\", \n\"residential address\": \"\",\n\"types_of_items\": \"bag, wallet, shoe, belt, other items\",\n\"number of items\":\"\",\n\"spa treatment\": [],\n\"signature_is_present\": \"True||false\",\n\"Date_present\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        944
+      ],
+      "id": "e3c788da-3571-4aef-83e3-b33c03ac31a1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=error detected on customer data clerk\n\n {{ $json.error }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        848,
+        912
+      ],
+      "id": "d352d213-d718-428a-a3df-b0b8387f8c68",
+      "name": "Discord",
+      "webhookId": "62d32b9d-f4c9-4a34-890d-1dd889ef0ef6",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "7P4mlyJvkJxyacSo",
+          "name": "mentee-only"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        480,
+        960
+      ],
+      "id": "816b744e-af46-4277-a576-34e0b9256645",
+      "name": "Light Opara",
+      "credentials": {
+        "openRouterApi": {
+          "id": "DZUhuwoq7WBAd1mC",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        368,
+        928
+      ],
+      "id": "d5d622c1-d62d-4f64-b796-f189b710ac0e",
+      "name": "light leo",
+      "credentials": {
+        "openRouterApi": {
+          "id": "ZzHjivc95yTnxpAr",
+          "name": "light leo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1xtMs_aVSG1zBxikYuKmYYSO3FsC9jiws",
+            "mode": "list",
+            "cachedResultName": "extracted customer details",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1xtMs_aVSG1zBxikYuKmYYSO3FsC9jiws"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -608,
+        64
+      ],
+      "id": "b50c6eb8-9e40-4d3d-9aad-74e9d9f8fd73",
+      "name": "Search files and folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8BWzimrGw8pJsT4b",
+          "name": "lightleo"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1vb10D_CXPncD0zTnGVdkvhIYdJZ149gu",
+          "mode": "list",
+          "cachedResultName": "CUSTOMER FORM",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1vb10D_CXPncD0zTnGVdkvhIYdJZ149gu"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -240,
+        80
+      ],
+      "id": "f3c522f8-40db-4a87-b0b0-b5e2cf172104",
+      "name": "Move file to finished/resolved folder1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8BWzimrGw8pJsT4b",
+          "name": "lightleo"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Data Extraction Rules1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Apply Data Extraction Rules1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file to finished/resolved folder": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Apply Data Extraction Rules1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    },
+    "Append to production sheet": {
+      "main": [
+        [
+          {
+            "node": "Move file to finished/resolved folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append to production sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Light Opara": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "light leo": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders1": {
+      "main": [
+        [
+          {
+            "node": "Move file to finished/resolved folder1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-09-29T04:00:21.008-04:00",
+          "Readable date": "September 29th 2026, 4:00:21 am",
+          "Readable time": "4:00:21 am",
+          "Day of week": "Tuesday",
+          "Year": "2026",
+          "Month": "September",
+          "Day of month": "29",
+          "Hour": "04",
+          "Minute": "00",
+          "Second": "21",
+          "Timezone": "America/New_York (UTC-04:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "Nrr3lsBGxrMzaxbX",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-21T05:39:15.987Z",
+      "updatedAt": "2026-09-21T05:39:15.987Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

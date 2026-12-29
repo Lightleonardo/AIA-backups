@@ -1,0 +1,189 @@
+{
+  "id": "2dORPZ4e5NV3d3pH",
+  "name": "My workflow 9",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-09T10:07:22.849Z",
+  "updatedAt": "2026-09-09T10:25:18.573Z",
+  "isArchived": false,
+  "versionId": "7d7d2c05-c406-40e4-9708-d3517ddc1985",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "JOB APPLICATION FORM",
+        "formDescription": "JOB FORM",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "FULL NAME",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "EMAIL",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "AGE",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "18"
+                  },
+                  {
+                    "option": "19"
+                  },
+                  {
+                    "option": "20"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "GENDER",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "MALE"
+                  },
+                  {
+                    "option": "FEMALE"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "NATIONALITY",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "HOME ADDRESS",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "JOB TYPE",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "SECURITY"
+                  },
+                  {
+                    "option": "OFFICE MANAGER"
+                  },
+                  {
+                    "option": "CASHIER"
+                  },
+                  {
+                    "option": "JANITOR"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66bc43ad-b5ea-482f-8292-a0e0d4944480",
+      "name": "On form submission",
+      "webhookId": "fae326fd-b156-41a5-b8ad-d5635749fa87"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fca1570e-7fb2-41be-a9f0-26898d246100",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "subject": "hi",
+        "message": "we have recieved your form and we will get back to you",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "db55c522-f1b7-440a-8867-96596827905a",
+      "name": "Send a message",
+      "webhookId": "616bbc62-090f-48e7-a29d-a22bc89c0697"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "2dORPZ4e5NV3d3pH",
+      "projectId": "PfoaOEcVESuaMjLZ",
+      "createdAt": "2026-09-09T10:07:22.849Z",
+      "updatedAt": "2026-09-09T10:07:22.849Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

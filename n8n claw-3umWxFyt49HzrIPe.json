@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-05-25T09:46:17.926Z",
-  "createdAt": "2026-05-21T16:11:06.572Z",
   "id": "3umWxFyt49HzrIPe",
   "name": "n8n claw",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-05-21T16:11:06.572Z",
+  "updatedAt": "2026-05-25T09:46:17.926Z",
   "isArchived": false,
+  "versionId": "962c426d-d00a-4024-a46f-0a7f2bdc63bf",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -3073,25 +3076,23 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "962c426d-d00a-4024-a46f-0a7f2bdc63bf",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-05-21T16:11:06.572Z",
-      "createdAt": "2026-05-21T16:11:06.572Z",
       "role": "workflow:owner",
       "workflowId": "3umWxFyt49HzrIPe",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-05-21T16:11:06.572Z",
+      "updatedAt": "2026-05-21T16:11:06.572Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

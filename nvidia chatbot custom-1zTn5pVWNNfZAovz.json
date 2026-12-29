@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-07-17T11:31:42.201Z",
-  "createdAt": "2026-07-16T09:17:37.605Z",
   "id": "1zTn5pVWNNfZAovz",
   "name": "nvidia chatbot custom",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-07-16T09:17:37.605Z",
+  "updatedAt": "2026-07-17T11:31:42.201Z",
   "isArchived": false,
+  "versionId": "3ffbc4df-c2a3-4e60-b352-0ea912079e02",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -144,6 +147,7 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -153,22 +157,19 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "3ffbc4df-c2a3-4e60-b352-0ea912079e02",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-07-16T09:17:37.605Z",
-      "createdAt": "2026-07-16T09:17:37.605Z",
       "role": "workflow:owner",
       "workflowId": "1zTn5pVWNNfZAovz",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-07-16T09:17:37.605Z",
+      "updatedAt": "2026-07-16T09:17:37.605Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

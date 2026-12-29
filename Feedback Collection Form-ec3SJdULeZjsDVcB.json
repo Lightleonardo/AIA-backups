@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-07T07:50:30.941Z",
-  "createdAt": "2026-08-07T07:49:31.577Z",
   "id": "ec3SJdULeZjsDVcB",
   "name": "Feedback Collection Form",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-07T07:49:31.577Z",
+  "updatedAt": "2026-08-07T07:50:30.941Z",
   "isArchived": true,
+  "versionId": "c3fb2474-4a21-4166-88d2-4ce99b20d7fb",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -170,26 +173,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "c3fb2474-4a21-4166-88d2-4ce99b20d7fb",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-07T07:49:31.577Z",
-      "createdAt": "2026-08-07T07:49:31.577Z",
       "role": "workflow:owner",
       "workflowId": "ec3SJdULeZjsDVcB",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-07T07:49:31.577Z",
+      "updatedAt": "2026-08-07T07:49:31.577Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

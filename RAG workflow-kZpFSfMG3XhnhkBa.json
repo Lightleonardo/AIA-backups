@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-06-24T12:59:46.923Z",
-  "createdAt": "2026-06-10T01:14:47.562Z",
   "id": "kZpFSfMG3XhnhkBa",
   "name": "RAG workflow",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-10T01:14:47.562Z",
+  "updatedAt": "2026-06-24T12:59:46.923Z",
   "isArchived": false,
+  "versionId": "f95a9464-a45b-41b3-ba4a-04715a90017e",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -55,27 +58,25 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "f95a9464-a45b-41b3-ba4a-04715a90017e",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-06-10T01:14:47.562Z",
-      "createdAt": "2026-06-10T01:14:47.562Z",
       "role": "workflow:owner",
       "workflowId": "kZpFSfMG3XhnhkBa",
-      "projectId": "PfoaOEcVESuaMjLZ"
+      "projectId": "PfoaOEcVESuaMjLZ",
+      "createdAt": "2026-06-10T01:14:47.562Z",
+      "updatedAt": "2026-06-10T01:14:47.562Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

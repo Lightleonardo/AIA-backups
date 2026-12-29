@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-07-06T13:00:17.067Z",
-  "createdAt": "2026-07-06T13:00:17.067Z",
   "id": "ditveBXK7fAnS2JG",
   "name": "Build a Chatbot, Voice Agent and Phone Agent with Voiceflow, Google Calendar and RAG",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-07-06T13:00:17.067Z",
+  "updatedAt": "2026-07-06T13:00:17.067Z",
   "isArchived": false,
+  "versionId": "345d02b5-c35e-470b-b500-d6e4e2ab407b",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -872,26 +875,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "345d02b5-c35e-470b-b500-d6e4e2ab407b",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-07-06T13:00:17.067Z",
-      "createdAt": "2026-07-06T13:00:17.067Z",
       "role": "workflow:owner",
       "workflowId": "ditveBXK7fAnS2JG",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-07-06T13:00:17.067Z",
+      "updatedAt": "2026-07-06T13:00:17.067Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

@@ -1,0 +1,2295 @@
+{
+  "id": "blVQVYaRvmZ4VzVL",
+  "name": "UPDATES - move clients to CUSTOMER OVERVIEW and DEMURRAGE (trial of 40)",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-12-13T16:22:01.788Z",
+  "updatedAt": "2026-12-13T20:47:32.404Z",
+  "isArchived": true,
+  "versionId": "6e49c316-be37-4c0a-8ccf-dbc9f76068aa",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "f255ce5c-2d24-4f86-a273-6a1495520ce0",
+      "name": "Run test (click Execute workflow)"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1367523269,
+          "mode": "list",
+          "cachedResultName": " TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1367523269"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        160
+      ],
+      "id": "1809a6bd-36fe-4598-9ae1-4fcad6f4480a",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CUSTOMERS OVERVIEW",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        160
+      ],
+      "id": "46311edd-62f9-4400-829a-9672c0bb510d",
+      "name": "Get CUSTOMER OVERVIEW rows",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1283980481,
+          "mode": "list",
+          "cachedResultName": "DEMURRAGE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1283980481"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        160
+      ],
+      "id": "8c03bb75-e09e-42b7-874b-a9835e5a6253",
+      "name": "Get DEMURRAGE rows",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "notes": "Reads what is already in DEMURRAGE so the same invoice rows are never added twice."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= SETTINGS =================\nconst TEST_MODE = true;            // true = trial run: only the first TEST_LIMIT clients (newest activity first). false = every client.\nconst TEST_LIMIT = 40;\nconst TEST_NEWEST_FIRST = true;    // trial picks clients with the most recent activity so 2024+ invoices and demurrage show up\nconst DEMURRAGE_FROM = Date.UTC(2024, 0, 1);   // only invoices created from 01/01/2024 are tested for demurrage\nconst FREE_DAYS = 4;               // day 0 = invoice created, days 1-4 are free; counting starts on day 5 (12/12 -> 17/12)\nconst FEE_PER_DAY = 1000;          // naira per day, per invoice\nconst NEW_PAYMENT_DAYS = 7;        // LATEST PAYMENT STATUS is only filled when the latest Received payment is this recent\nconst COUNT_ON_EVERY_ROW = false;  // false = DUE DAYS COUNT and DUE AMOUNT only on the first row of an invoice\nconst TIERS = [\n  { min: 10, name: 'VIP Client' }, { min: 5, name: 'Loyal Client' }, { min: 3, name: 'Repeat Client' },\n  { min: 2, name: 'Returning Client' }, { min: 1, name: 'New Client' },\n];\nconst ACTIVE_DAYS = 180;\nconst INCONSISTENT_DAYS = 365;\nconst AREAS = ['Lagos', 'Abuja'];                       // LOCATION is taken from the address text when the city is written there\nconst EXCLUDE_FROM_FREQUENT = [];                       // e.g. ['FULL & PART RESTORATION'] to leave a service category out of FREQUENT SERVICES\nconst OPEN_STATUSES = ['assigned', 'in progress', 'completed', 'approved for collection'];   // STATUS OF TASK values that mean the item is still with us\nconst PHONE_TEXT_PREFIX = \"'\";\nconst OVERVIEW_COLUMNS = ['NO','NAME','GENDER','PHONE NUMBER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','PREFERRED CONTACT CHANNEL','HOW THEY HEARD ABOUT US','FIRST TOUCH','SECOND TOUCH','LAST TOUCH','TOTAL TOUCHES','DAYS SINCE LAST TOUCH','TOTAL AMOUNT SPENT','OUTSTANDING BALANCE','AVERAGE SPEND PER TOUCH','CUSTOMER TYPE','CUSTOMER STATUS','FREQUENT SERVICES','LATEST DELIVERY STATUS','LATEST PAYMENT STATUS','LATEST WORK STATUS','LATEST ONBOARDING STATUS','FIRST PURCHASE FEEDBACK','LATER FEEDBACK','NOTES'];\nconst DEMURRAGE_COLUMNS = ['DATE','INVOICE ID','NAME','PHONE NUMBER','GENDER','EMAIL ADDRESS','HOME ADDRESS','SOCIAL MEDIA HANDLE','SOCIALS','DUE DAYS COUNT','DUE AMOUNT','AMOUNT CHARGED','FEEDBACKS'];\nconst FILL_IF_EMPTY = ['NO','NAME','PHONE NUMBER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','HOW THEY HEARD ABOUT US'];   // existing rows: only filled when the cell is empty\n\n// service category boxes: [exact column name, label]\nconst BOXES = [\n  ['FULL & PART RESTORATION','Restoration'],['METALIC','Metalic'],['CHAMELEON','Chameleon'],['DELUXE','Deluxe'],['SPA TREATMENT','Spa Treatment'],\n  ['INNER MARCO','Inner Marco'],['FLOOR LEATHER CHANGE','Floor Leather Change'],['PADDING','Padding'],['ADJUSTMENT','Adjustment'],['REPAIRS','Repairs'],\n  ['GLUEING','Glueing'],['ELASTIC CHANGE','Elastic Change'],['HANDLE CHANGE','Handle Change'],['ZIP CHANGE','Zip Change'],['ZIP HEAD','Zip Head'],\n  ['EXPANSION','Expansion'],['HEEL CAP & HEEL REPLACEMENT','Heel Cap & Heel Replacement'],['CLEANING','Cleaning'],['FULL & HALF SOLE CHANGE','Full & Half Sole Change'],\n  ['HEEL REPAIR','Heel Repair'],['STRAP FIXING','Strap Fixing'],['AUTO MOBILE SPA','Automobile Spa'],['AUTOMOBILE','Automobile'],['AUTOMOBILE REPAIRS','Automobile Repairs'],\n  ['BELT GLUEING','Belt Glueing'],['TOE REPAIR','Toe Repair'],['LEATHER CHANGE','Leather Change'],['SOFA','Sofa'],['BELT','Belt'],['WATCH REPAIR','Watch Repair'],\n  ['ZIP REPAIR','Zip Repair'],['HANDLE REPAIR','Handle Repair'],['REDUCTION','Reduction'],['BELT REDUCTION','Belt Reduction'],['BELT REPAIR','Belt Repair'],\n  ['HOME FURNITURE','Home Furniture'],['METAL SPRAY','Metal Spray'],['BAG SHAPPER','Bag Shapper'],['ACCESSORIES','Accessories'],\n];\n\n// ================= HELPERS =================\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().replace(/[,:;]+$/, '').toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst isBlank = s => !s || /^(-+|n\\/?a|none|nil|null)$/i.test(s);\nconst truthy = v => v === true || /^(true|yes|1|✓|✔)$/i.test(String(v == null ? '' : v).trim());\nconst money = v => { const n = parseFloat(str(v).replace(/[^\\d.\\-]/g, '')); return isNaN(n) ? 0 : n; };\nconst round2 = n => Math.round(n * 100) / 100;\nconst sum = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);\nconst get = (r, ...names) => { for (const n of names) { if (r[n] !== undefined && str(r[n]) !== '') return r[n]; } return ''; };\n\n// proper case; initials such as AA, PG (and A.A.) are left exactly as typed\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();                       // A.A.\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) &&\n        (letters.length <= 2 || (letters.length === 3 && mixed))) return w;                                      // AA, PG\n    return capWord(w);\n  }).join(' ');\n};\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst phoneShow = v => {\n  const raw = str(v).split(/[\\/,;&]|\\band\\b/i)[0].replace(/[^\\d+]/g, '');\n  if (raw.startsWith('+') && !raw.startsWith('+234')) return raw;\n  const k = phoneKeys(v)[0];\n  return k ? '0' + k : raw;\n};\nconst emailKey = v => { const s = str(v).toLowerCase().replace(/\\s+/g, ''); return /@/.test(s) ? s : ''; };\nconst handleKey = v => {\n  let s = str(v).toLowerCase().replace(/^https?:\\/\\/(www\\.)?(instagram\\.com|twitter\\.com|x\\.com|facebook\\.com)\\//, '')\n                .replace(/[\\/?].*$/, '').replace(/^@/, '').replace(/\\s+/g, '');\n  return (isBlank(s) || s.length < 3) ? '' : s;\n};\nconst addrKey = v => { const s = str(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return s.length >= 12 ? s : ''; };\nconst TITLES = new Set(['mr','mrs','ms','miss','dr','chief','engr','barr','pastor','alhaji','alhaja','prof','sir','madam','mal','hon','arc','capt','rev']);\nconst nameTokens = v => str(v).toLowerCase().replace(/[^a-z\\s]/g, ' ').split(/\\s+/).filter(t => t.length >= 3 && !TITLES.has(t));\nconst nameKey = v => nameTokens(v).join(' ');\nconst invKey = v => { const t = str(v); const m = t.match(/(\\d+)\\D*$/); return m ? 'I' + parseInt(m[1], 10) : t.toLowerCase().replace(/[^a-z0-9]/g, ''); };\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  return Date.UTC(y, m - 1, d);\n};\nconst pad = n => String(n).padStart(2, '0');\nconst fmt = ts => { const dt = new Date(ts); return pad(dt.getUTCDate()) + '/' + pad(dt.getUTCMonth() + 1) + '/' + dt.getUTCFullYear(); };\n\nconst normService = v => {                    // SERVICES dropdown: Milan / Monaco / Monaco & Milan\n  const s = str(v).toLowerCase();\n  const milan = /mil+[ai]+n/.test(s), monaco = /monaco/.test(s);\n  return milan && monaco ? 'Monaco & Milan' : milan ? 'Milan' : monaco ? 'Monaco' : '';\n};\nconst levelOf = r => {                        // anything that says \"express\" (service level or item description) makes the item Express\n  const lv = str(get(r, 'SERVICE LEVEL')).toLowerCase();\n  const ds = str(get(r, 'ITEM DESCRIPTION & TREATMENT REQUIRED')).toLowerCase();\n  if (/express/.test(lv) || /express/.test(ds)) return 'Express';\n  if (/standard/.test(lv)) return 'Standard';\n  return '';\n};\nconst isRecStatus = st => /(received|cleared|\\bpaid\\b)/i.test(st) && !/(not\\s+received|unpaid|not\\s+paid|yet\\s+to|verify)/i.test(st);\nconst genderOf = v => {\n  const s = str(v);\n  if (/^m(ale)?$/i.test(s) || /^man$/i.test(s)) return 'Male';\n  if (/^f(emale)?$/i.test(s) || /^(woman|lady)$/i.test(s)) return 'Female';\n  if (/business|organi[sz]ation|company/i.test(s)) return 'Business';\n  return '';\n};\nconst genderFromName = nm => {                // only what is certain from the name itself\n  const s = str(nm);\n  if (/\\b(ltd|limited|plc|llc|inc|enterprises?|ventures?|company)\\b\\.?/i.test(s)) return 'Business';\n  if (/^(mr|mister|sir|alhaji|master)\\b/i.test(s)) return 'Male';\n  if (/^(mrs|miss|ms|madam|alhaja)\\b/i.test(s)) return 'Female';\n  return '';\n};\nconst sourceOf = raw => {\n  const t = str(raw).replace(/\\s+/g, ' ').trim();\n  if (isBlank(t)) return '';\n  if (/refer|recommend|introduc|told (me|us)|word of mouth|friend|sister|brother|mother|\\bmum\\b|\\bdad\\b|father|cousin|colleague|aunt|uncle|wife|husband|boss|neighbo|family|relative|staff/i.test(t)) return 'Referral';\n  if (/\\binst\\w*|\\big\\b/i.test(t)) return 'Instagram';\n  return properText(t);\n};\n\n// which item rows does the money cover? find rows whose service amounts add up to the amount paid (+ discount); first choice = rows already marked Received, then oldest\nfunction subsetSum(items, target) {\n  if (target <= 0 || !items.length) return null;\n  const list = items.slice(0, 22);\n  let guard = 0, found = null;\n  const walk = (i, left, picked) => {\n    if (found || guard++ > 200000) return;\n    if (left === 0) { found = picked.slice(); return; }\n    if (i >= list.length || left < 0) return;\n    picked.push(list[i]); walk(i + 1, left - list[i].sa, picked); picked.pop();\n    walk(i + 1, left, picked);\n  };\n  walk(0, target, []);\n  return found;\n}\n\n// one invoice (same client + same invoice number)\nfunction judgeInvoice(rs) {\n  const dated = rs.filter(r => r.ts !== null);\n  const created = dated.length ? Math.min(...dated.map(r => r.ts)) : null;     // earliest date = invoice created\n  const sa = sum(rs, r => r.sa), disc = sum(rs, r => r.disc), paid = sum(rs, r => r.paid);\n  const rec = rs.some(r => r.isRec);\n  const payable = Math.max(0, sa - disc);\n  let fully;\n  if (payable > 0) fully = paid >= payable || (rec && paid === 0);              // \"Received\" with no amount written still means paid\n  else fully = rec || paid > 0;                                                // no service amounts written at all\n  const anyPaid = fully || paid > 0 || rec;\n  let paidRows = rs, unpaidRows = [];\n  if (!anyPaid) { paidRows = []; unpaidRows = rs; }\n  else if (!fully) {\n    const items = rs.filter(r => r.sa > 0).sort((a, b) => (Number(b.isRec) - Number(a.isRec)) || ((a.ts ?? Infinity) - (b.ts ?? Infinity)));\n    const cover = paid + disc;\n    let chosen = subsetSum(items, cover);\n    if (!chosen) { chosen = []; let left = cover; for (const it of items) if (left >= it.sa) { chosen.push(it); left -= it.sa; } }\n    const set = new Set(chosen);\n    paidRows = rs.filter(r => set.has(r) || !(r.sa > 0));\n    unpaidRows = items.filter(r => !set.has(r));\n  }\n  let payDate = created;                                                       // payment date = date of the Received row; no Received row = invoice created date\n  if (anyPaid) { const rr = rs.filter(r => r.isRec && r.ts !== null); if (rr.length) payDate = Math.max(...rr.map(r => r.ts)); }\n  return { created, payDate, fully, anyPaid, paid, paidRows, unpaidRows, rs };\n}\n\n// today (Lagos time, UTC+1)\nconst nowLagos = new Date(Date.now() + 3600000);\nconst TODAY = Date.UTC(nowLagos.getUTCFullYear(), nowLagos.getUTCMonth(), nowLagos.getUTCDate());\n\n// ================= 1. READ =================\nconst txItems = $('Get row(s) in sheet').all();\nconst ovItems = $('Get CUSTOMER OVERVIEW rows').all();\nconst dmItems = $input.all();\n\nconst rows = [];\nfor (const it of txItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const name = properText(get(r, 'NAME'));\n  if (!(name || str(get(r, 'PHONE NUMBER')) || str(get(r, 'EMAIL ADDRESS')) || str(get(r, 'TOTAL AMOUNT PAID')))) continue;\n  const status = str(get(r, 'PAYMENT STATUS'));\n  rows.push({\n    r, rn: it.json.row_number, ts: parseDate(get(r, 'DATE')), name,\n    invRaw: str(get(r, 'INVOICE ID')), inv: invKey(get(r, 'INVOICE ID')),\n    phones: phoneKeys(get(r, 'PHONE NUMBER')), email: emailKey(get(r, 'EMAIL ADDRESS')),\n    handle: handleKey(get(r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')), addr: addrKey(get(r, 'HOME ADDRESS')),\n    tokens: nameTokens(name), nkey: nameKey(name),\n    sa: money(get(r, 'SERVICE AMOUNT')), disc: money(get(r, 'DISCOUNT AMOUNT')), paid: money(get(r, 'TOTAL AMOUNT PAID')),\n    status, isRec: isRecStatus(status),\n  });\n}\n\n// ================= 2. GROUP ROWS INTO CLIENTS (same phone / email / handle, same address + name word, same full name) =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\nconst strong = row => [...row.phones.map(p => 'p:' + p), row.email && 'e:' + row.email, row.handle && 'h:' + row.handle].filter(Boolean);\nconst seen = new Map();\nrows.forEach((row, i) => { for (const k of strong(row)) { if (seen.has(k)) union(i, seen.get(k)); else seen.set(k, i); } });\n{\n  const byAddr = new Map();\n  rows.forEach((row, i) => {\n    if (!row.addr) return;\n    const list = byAddr.get(row.addr) || [];\n    for (const j of list) if (row.tokens.some(t => rows[j].tokens.includes(t))) union(i, j);\n    list.push(i); byAddr.set(row.addr, list);\n  });\n}\nconst byFullName = new Map();\nrows.forEach((row, i) => {\n  if (row.tokens.length < 2) return;\n  if (byFullName.has(row.nkey)) union(i, byFullName.get(row.nkey)); else byFullName.set(row.nkey, i);\n});\nconst rootsByName = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length && row.nkey) { const set = rootsByName.get(row.nkey) || new Set(); set.add(find(i)); rootsByName.set(row.nkey, set); }\n});\nconst nameOnly = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length || !row.nkey) return;\n  const roots = rootsByName.get(row.nkey);\n  if (roots && roots.size === 1) { union(i, [...roots][0]); return; }\n  if (nameOnly.has(row.nkey)) union(i, nameOnly.get(row.nkey)); else nameOnly.set(row.nkey, i);\n});\nconst clusters = new Map();\nrows.forEach((row, i) => { const k = find(i); (clusters.get(k) || clusters.set(k, []).get(k)).push(row); });\n\nlet selected = [...clusters.values()];\nif (TEST_MODE) {\n  selected = selected.filter(l => l.some(r => r.name) && l.some(r => r.phones.length));\n  if (TEST_NEWEST_FIRST) selected.sort((a, b) => Math.max(...b.map(r => r.ts ?? 0)) - Math.max(...a.map(r => r.ts ?? 0)));\n  selected = selected.slice(0, TEST_LIMIT);\n}\n\n// ================= 3. EXISTING SHEETS =================\nconst existing = [];\nfor (const it of ovItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['NAME']) && !str(r['PHONE NUMBER']) && !str(r['EMAIL ADDRESS'])) continue;\n  existing.push({\n    rowNumber: it.json.row_number, no: parseFloat(str(r['NO'])), raw: r,\n    phones: phoneKeys(r['PHONE NUMBER']), email: emailKey(r['EMAIL ADDRESS']), handle: handleKey(r['SOCIAL MEDIA HANDLE']),\n    addr: addrKey(r['HOME ADDRESS']), nkey: nameKey(r['NAME']), tokens: nameTokens(r['NAME']),\n  });\n}\nconst findExisting = c => {\n  const k = c.keys;\n  for (const e of existing) if (e.phones.some(p => k.phones.has(p)) || (e.email && k.emails.has(e.email)) || (e.handle && k.handles.has(e.handle))) return e;\n  for (const e of existing) if (e.nkey.split(' ').length >= 2 && k.names.has(e.nkey)) return e;\n  for (const e of existing) if (e.addr && k.addrs.has(e.addr) && e.tokens.some(t => k.tokens.has(t))) return e;\n  return null;\n};\nconst ovHeaders = new Map();\nfor (const it of ovItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') ovHeaders.set(nk(k), k);\nconst dmHeaders = new Map();\nfor (const it of dmItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') dmHeaders.set(nk(k), k);\nconst dmExisting = new Map();                                              // DATE | INVOICE ID | NAME already in DEMURRAGE -> how many rows\nfor (const it of dmItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['INVOICE ID']) && !str(r['NAME'])) continue;\n  const key = [str(r['DATE']), invKey(r['INVOICE ID']), phoneKeys(r['PHONE NUMBER'])[0] || nameKey(r['NAME'])].join('|');\n  dmExisting.set(key, (dmExisting.get(key) || 0) + 1);\n}\nconst only = (obj, headers, columns) => {\n  const res = {};\n  for (const [col, val] of Object.entries(obj)) {\n    if (col === 'row_number' || col.startsWith('_')) { res[col] = val; continue; }\n    const h = headers.get(col) || (!headers.size && columns.includes(col) ? col : null);\n    if (h) res[h] = val;\n  }\n  return res;\n};\n\n// ================= 4. WORK OUT EACH CLIENT =================\nconst customers = [];\nconst demurrageOut = [];\nfor (const list of selected) {\n  list.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity));\n  const newest = [...list].reverse();\n  const latest = fn => { for (const row of newest) { const v = fn(row); if (v) return v; } return ''; };\n  const nameCounts = new Map();                                   // same phone / email = same person even when the name is spelt differently: use the spelling used most\n  for (const row of list) {\n    if (!row.name) continue;\n    const k = row.nkey || row.name.toLowerCase();\n    const c = nameCounts.get(k) || { n: 0, name: row.name, ts: -1 };\n    c.n++; if ((row.ts ?? 0) >= c.ts) { c.ts = row.ts ?? 0; c.name = row.name; }\n    nameCounts.set(k, c);\n  }\n  const pickedName = [...nameCounts.values()].sort((a, b) => b.n - a.n || b.ts - a.ts)[0]?.name || '';\n\n  const invMap = new Map();\n  for (const row of list) { const k = row.inv || ('D' + (row.ts ?? 'x')); (invMap.get(k) || invMap.set(k, []).get(k)).push(row); }\n\n  const touches = [];\n  const dem = [];\n  let lastNewPay = null;\n  for (const [, rs] of invMap) {\n    const j = judgeInvoice(rs);\n    if (j.created === null) continue;\n    const isOld = j.created < DEMURRAGE_FROM;\n    if (j.anyPaid || isOld) {\n      touches.push({ ts: j.payDate ?? j.created, paid: j.anyPaid ? j.paid : 0, rows: j.anyPaid ? j.paidRows : rs });\n      const recRows = rs.filter(r => r.isRec && r.ts !== null).sort((a, b) => a.ts - b.ts);\n      if (recRows.length) {\n        const lr = recRows[recRows.length - 1], age = Math.round((TODAY - lr.ts) / 86400000);\n        if (age >= 0 && age <= NEW_PAYMENT_DAYS && (!lastNewPay || lr.ts > lastNewPay.ts)) lastNewPay = { ts: lr.ts, status: lr.status };\n      }\n    }\n    if (j.unpaidRows.length && !isOld) {\n      const count = Math.round((TODAY - j.created) / 86400000) - FREE_DAYS;\n      if (count >= 1) dem.push({ rows: j.unpaidRows.slice().sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity)), count, amount: count * FEE_PER_DAY });\n    }\n  }\n\n  // ---- demurrage rows: the unpaid rows as they are (not a summary), count and amount per invoice ----\n  const clientGender = latest(r => genderOf(get(r.r, 'GENDER'))) || genderFromName(pickedName);\n  const dmUsed = new Map();\n  for (const d of dem) {\n    d.rows.forEach((row, idx) => {\n      const first = idx === 0 || COUNT_ON_EVERY_ROW;\n      const rowDate = row.ts !== null ? fmt(row.ts) : str(get(row.r, 'DATE'));\n      const key = [rowDate, row.inv, row.phones[0] || row.nkey].join('|');\n      const nth = (dmUsed.get(key) || 0) + 1; dmUsed.set(key, nth);\n      if (nth <= (dmExisting.get(key) || 0)) return;                          // already in DEMURRAGE\n      const gender = genderOf(get(row.r, 'GENDER')) || clientGender;\n      const obj = {\n        'DATE': rowDate,\n        'INVOICE ID': row.invRaw,\n        'NAME': row.name,\n        'PHONE NUMBER': phoneShow(get(row.r, 'PHONE NUMBER')) ? PHONE_TEXT_PREFIX + phoneShow(get(row.r, 'PHONE NUMBER')) : '',\n        'GENDER': gender,\n        'EMAIL ADDRESS': emailKey(get(row.r, 'EMAIL ADDRESS')),\n        'HOME ADDRESS': properText(get(row.r, 'HOME ADDRESS')),\n        'SOCIAL MEDIA HANDLE': str(get(row.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')),\n        'SOCIALS': properText(get(row.r, 'SOCIALS')),\n        'DUE DAYS COUNT': first ? d.count : '',\n        'DUE AMOUNT': first ? d.amount : '',\n        'AMOUNT CHARGED': '',\n        'FEEDBACKS': str(get(row.r, 'FEEDBACKS', 'REVIEWS')),\n      };\n      demurrageOut.push({\n        sortTs: row.ts ?? 0,\n        json: { ...only(obj, dmHeaders, DEMURRAGE_COLUMNS), _kind: 'demurrage', _key: '', _name: row.name, _address: '', _askGender: !gender, _askPlace: false },\n      });\n    });\n  }\n\n  // ---- customer overview row (only clients with at least one touch) ----\n  const n = touches.length;\n  if (!n) continue;\n  const dates = touches.map(t => t.ts).sort((a, b) => a - b);\n  const days = Math.max(0, Math.round((TODAY - dates[n - 1]) / 86400000));\n  const total = round2(sum(touches, t => t.paid));\n  const type = TIERS.find(t => n >= t.min)?.name || '';\n  const openItem = !!lastNewPay || list.some(r => {\n    const st = str(get(r.r, 'STATUS OF TASK')).toLowerCase();\n    return OPEN_STATUSES.includes(st) && isBlank(str(get(r.r, 'PICKUP DATE'))) && !/(picked|collected|delivered)/i.test(str(get(r.r, 'PICK-UP STATUS')));\n  });\n  const status = openItem || days <= ACTIVE_DAYS ? 'Active Customer' : days <= INCONSISTENT_DAYS ? 'Inconsistent Customer' : 'Inactive Customer';\n\n  // FREQUENT SERVICES: services, service categories and service levels are counted separately; the most frequent of each (all of them when tied), joined on one line\n  const cSvc = new Map(), cCat = new Map(), cLvl = new Map();\n  for (const t of touches) for (const row of t.rows) {\n    const sv = normService(get(row.r, 'SERVICES', 'SERVICE CATAGORY', 'SERVICE CATEGORY'));\n    if (sv) cSvc.set(sv, (cSvc.get(sv) || 0) + 1);\n    for (const [col, label] of BOXES) {\n      if (EXCLUDE_FROM_FREQUENT.includes(col) || !truthy(row.r[col])) continue;\n      cCat.set(label, (cCat.get(label) || 0) + 1);\n    }\n    const lv = levelOf(row.r);\n    if (lv) cLvl.set(lv, (cLvl.get(lv) || 0) + 1);\n  }\n  const top = m => { if (!m.size) return ''; const mx = Math.max(...m.values()); return [...m.entries()].filter(([, c]) => c === mx).map(([k]) => k).sort().join(', '); };\n  const frequent = [top(cSvc), top(cCat), top(cLvl)].filter(Boolean).join(' - ');\n\n  const outRow = newest.find(row => !isBlank(str(row.r['OUTSTANDING AMOUNT'])) && money(row.r['OUTSTANDING AMOUNT']) > 0);\n  const outstanding = outRow ? round2(money(outRow.r['OUTSTANDING AMOUNT'])) : '';\n\n  const address = latest(row => properText(get(row.r, 'HOME ADDRESS')));\n  const area = AREAS.find(a => new RegExp('\\\\b' + a + '\\\\b', 'i').test(address)) || '';\n  const heard = sourceOf(latest(row => { const v = str(get(row.r, 'HOW DID YOU HEAR ABOUT US')); return isBlank(v) ? '' : v; }));\n  const name = pickedName;\n  const gender = latest(r => genderOf(get(r.r, 'GENDER'))) || genderFromName(name);\n\n  const c = {\n    keys: {\n      phones: new Set(list.flatMap(r => r.phones)), emails: new Set(list.map(r => r.email).filter(Boolean)),\n      handles: new Set(list.map(r => r.handle).filter(Boolean)), names: new Set(list.map(r => r.nkey).filter(k => k.split(' ').length >= 2)),\n      addrs: new Set(list.map(r => r.addr).filter(Boolean)), tokens: new Set(list.flatMap(r => r.tokens)),\n    },\n  };\n  const json = {\n    'NAME': name,\n    'PHONE NUMBER': latest(r => phoneShow(get(r.r, 'PHONE NUMBER'))),\n    'EMAIL ADDRESS': latest(r => emailKey(get(r.r, 'EMAIL ADDRESS'))),\n    'HOME ADDRESS': address,\n    'LOCATION': area,\n    'SOCIAL MEDIA HANDLE': latest(r => { const v = str(get(r.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')); return isBlank(v) ? '' : v; }),\n    'HOW THEY HEARD ABOUT US': heard,\n    'FIRST TOUCH': fmt(dates[0]),\n    'SECOND TOUCH': n >= 2 ? fmt(dates[1]) : '',\n    'LAST TOUCH': fmt(dates[n - 1]),\n    'TOTAL TOUCHES': n,\n    'DAYS SINCE LAST TOUCH': days,\n    'TOTAL AMOUNT SPENT': total,\n    'OUTSTANDING BALANCE': outstanding,\n    'AVERAGE SPEND PER TOUCH': round2(total / n),\n    'CUSTOMER TYPE': type,\n    'CUSTOMER STATUS': status,\n    'FREQUENT SERVICES': frequent,\n    'LATEST PAYMENT STATUS': lastNewPay ? properText(lastNewPay.status) : '',       // only when the client has just paid\n  };\n  if (gender) json['GENDER'] = gender;\n  if (json['PHONE NUMBER']) json['PHONE NUMBER'] = PHONE_TEXT_PREFIX + json['PHONE NUMBER'];\n\n  const e = findExisting(c);\n  let item, askGender, askPlace;\n  if (e) {\n    const upd = { row_number: e.rowNumber };\n    for (const [col, val] of Object.entries(json)) {\n      if (FILL_IF_EMPTY.includes(col) || col === 'GENDER') { if (!str(e.raw[col]) && val !== '') upd[col] = val; }\n      else upd[col] = val;\n    }\n    if (!Number.isFinite(e.no) && !str(e.raw['NO'])) upd['NO'] = e.rowNumber - 1;\n    askGender = !str(e.raw['GENDER']) && !gender;\n    askPlace = !str(e.raw['LOCATION']) && !area && !!(str(e.raw['HOME ADDRESS']) || address);\n    item = { obj: upd, address: str(e.raw['HOME ADDRESS']) || address, e };\n  } else {\n    askGender = !gender;\n    askPlace = !area && !!address;\n    item = { obj: { NO: null, ...json }, address, e: null };\n  }\n  customers.push({\n    sortTs: dates[0], e: item.e,\n    json: { ...item.obj, _kind: 'customer', _key: '', _name: name, _address: item.address, _askGender: askGender, _askPlace: askPlace },\n  });\n}\n\n// ================= 5. NEW CLIENTS GET THE NEXT PLAIN NUMBER; ONLY EXISTING COLUMNS ARE WRITTEN =================\ncustomers.sort((a, b) => a.sortTs - b.sortTs || String(a.json.NAME).localeCompare(String(b.json.NAME)));\nconst nums = existing.map(e => e.no).filter(v => !isNaN(v));\nlet nextNo = (nums.length ? Math.max(...nums, existing.length) : existing.length) + 1;\nconst usedRows = new Set();\nconst out = [];\nfor (const c of customers) {\n  if (c.e) {\n    if (usedRows.has(c.e.rowNumber)) continue;\n    usedRows.add(c.e.rowNumber);\n  } else {\n    c.json.NO = nextNo++;\n  }\n  out.push({ json: only(c.json, ovHeaders, OVERVIEW_COLUMNS) });\n}\ndemurrageOut.sort((a, b) => a.sortTs - b.sortTs);\nfor (const d of demurrageOut) out.push({ json: d.json });\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        160
+      ],
+      "id": "3dff5611-d8b2-4d13-b5a8-8ca7f097c137",
+      "name": "Work out invoices, clients and demurrage"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One question to Google AI per person: GENDER and/or the city for the address, only where the cell is still blank.\nconst SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\n\nconst map = new Map();\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (!j._askGender && !j._askPlace) continue;\n  if (!String(j._name || '').trim()) continue;\n  const key = keyOf(j);\n  const cur = map.get(key) || { key, name: String(j._name).trim(), address: j._askPlace ? String(j._address || '').trim() : '', askGender: false, askPlace: false };\n  cur.askGender = cur.askGender || !!j._askGender;\n  cur.askPlace = cur.askPlace || !!j._askPlace;\n  map.set(key, cur);\n}\n\nconst out = [];\nfor (const L of map.values()) {\n  const tasks = [];\n  if (L.askGender) tasks.push(\n    '1. GENDER of the client \"' + L.name + '\". Look at the name and use your knowledge of the origin and meaning of names (Igbo, Yoruba, Hausa, Edo, English and others), and Google Search if it helps. ' +\n    'Answer \"Male\" or \"Female\" for a person, or \"Business\" if the name is an organisation, company or shop. ' +\n    'You must not guess: if the name is unisex, unfamiliar or not 100% clear, leave gender as an empty string and set gender_sure to false.');\n  if (L.askPlace) tasks.push(\n    '2. LOCATION. The address recorded is \"' + L.address + '\". Use Google Search to find where this place or address is. ' +\n    'If Google confirms it is in a city in Nigeria, give the city only in \"location\" (for example Abuja or Lagos) and set place_sure to true. ' +\n    'If it cannot be 100% confirmed by Google, leave location as an empty string and set place_sure to false. Never guess.');\n  const prompt =\n    'You are checking client records for a leather care business in Nigeria. Do only the task(s) below.\\n' + tasks.join('\\n') + '\\n' +\n    'Reply with ONLY one JSON object, no other text and no markdown, exactly in this shape: ' +\n    '{\"gender\":\"\",\"gender_sure\":false,\"location\":\"\",\"place_sure\":false}. Leave the parts you were not asked about empty.';\n  out.push({ json: { _lookup: true, key: L.key, name: L.name, address: L.address, askGender: L.askGender, askPlace: L.askPlace, prompt } });\n}\nif (!out.length) out.push({ json: { _lookup: false } });\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        160
+      ],
+      "id": "cd007004-64eb-4c4f-95f1-7be0c483e0a2",
+      "name": "List people for lookup"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "65ace81b-2410-43e7-97b0-2fb0ea98be71",
+              "leftValue": "={{ $json._lookup }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        160
+      ],
+      "id": "8958396c-5ca9-46ba-a3b7-a86d92123ab0",
+      "name": "Anyone to look up?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0 } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        -96
+      ],
+      "id": "a1d359d5-54f6-4cc0-adfe-a2e1685355ee",
+      "name": "Ask Google AI",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Before running: create a Header Auth credential (Name: x-goog-api-key, Value: your Google AI Studio API key) and pick it here. If Google retires the model name in the URL (gemini-2.5-flash), replace it with a current Gemini model that supports Google Search."
+    },
+    {
+      "parameters": {
+        "jsCode": "const SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\nconst str = v => (v === null || v === undefined) ? '' : String(v).trim();\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) && (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\n// answers from Google AI, matched to the questions by position (Code node \"List people for lookup\" -> Ask Google AI keep the same order)\nconst lookups = $('List people for lookup').all().map(i => i.json);\nconst inItems = $input.all();\nconst answers = new Map();\nif (!(inItems.length === 1 && inItems[0].json && inItems[0].json._lookup === false)) {\n  inItems.forEach((it, idx) => {\n    const L = lookups[idx];\n    if (!L || !L._lookup) return;\n    let a = null;\n    try {\n      const parts = it.json?.candidates?.[0]?.content?.parts || [];\n      const text = parts.map(p => p.text || '').join('');\n      const m = text.match(/\\{[\\s\\S]*\\}/);\n      a = m ? JSON.parse(m[0]) : null;\n    } catch (e) { a = null; }\n    if (!a) return;\n    const res = { gender: '', location: '' };\n    if (L.askGender && a.gender_sure === true && ['Male', 'Female', 'Business'].includes(str(a.gender))) res.gender = str(a.gender);   // only when the AI is sure\n    if (L.askPlace && a.place_sure === true && /^[A-Za-z][A-Za-z .\\-]{1,39}$/.test(str(a.location))) res.location = properText(a.location);\n    answers.set(L.key, res);\n  });\n}\nconst clean = j => Object.fromEntries(Object.entries(j).filter(([k]) => !k.startsWith('_')));\n\nconst out = [];\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (j._kind !== 'customer') continue;\n  const row = { ...j };\n  const a = answers.get(keyOf(j));\n  if (a) {\n    if (j._askGender && a.gender) row['GENDER'] = a.gender;\n    if (j._askPlace && a.location) {\n      row['LOCATION'] = a.location;\n      // the address is completed with the city only when it is being written (new row, or an empty address cell), the city is not already in it, and Google confirmed it\n      const addr = str(row['HOME ADDRESS']);\n      if ('HOME ADDRESS' in row && addr && !new RegExp('\\\\b' + a.location.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\\\b', 'i').test(addr)) row['HOME ADDRESS'] = addr.replace(/[,\\s]+$/, '') + ', ' + a.location;\n    }\n  }\n  out.push({ json: clean(row) });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        160
+      ],
+      "id": "cf4bf1f2-f41b-40b4-a849-5adf080c2753",
+      "name": "Finish client rows"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2c402ac-6a56-49ce-9dce-ee4af93dbd03",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        160
+      ],
+      "id": "ec0ff94c-7f6b-4230-af32-f299a919c51f",
+      "name": "Existing client?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CUSTOMER OVERVIEW",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2224,
+        -16
+      ],
+      "id": "01b47ff1-1a0e-4768-a28d-3c615bd88abb",
+      "name": "Update existing client row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CUSTOMER OVERVIEW",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2272,
+        320
+      ],
+      "id": "9de3ff6f-cfba-42dd-b675-61bf0b4154db",
+      "name": "Add new client row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "DEMURRAGE",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIALS",
+              "displayName": "SOCIALS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE DAYS COUNT",
+              "displayName": "DUE DAYS COUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE AMOUNT",
+              "displayName": "DUE AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AMOUNT CHARGED",
+              "displayName": "AMOUNT CHARGED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FEEDBACKS",
+              "displayName": "FEEDBACKS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2016,
+        480
+      ],
+      "id": "b2ed3e74-951c-4ff6-a214-751d705ff3bb",
+      "name": "Add rows to DEMURRAGE",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mch49kqh08ePxjoP",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'google/gemma-4-31b-it:free', messages: [{ role: 'user', content: $json.prompt }], plugins: [{ id: 'web', engine: 'firecrawl', max_results: 3 }], temperature: 0 }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 4000
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2096,
+        368
+      ],
+      "id": "d3416484-bdac-4e85-b709-f7a585d16347",
+      "name": "Ask AI (OpenRouter Gemma)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Free setup: (1) Header Auth credential: Name = Authorization, Value = Bearer <your OpenRouter API key>. (2) In OpenRouter > Settings > Plugins pick Firecrawl as the web search engine and accept its terms (free starter credits; the default Exa engine costs OpenRouter credits even with free models). If OpenRouter rejects \"engine\": \"firecrawl\", delete that part. Free models are rate limited, so the pause between calls is 4 seconds. To change model, edit the model name inside the body."
+    },
+    {
+      "parameters": {
+        "jsCode": "const SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\nconst str = v => (v === null || v === undefined) ? '' : String(v).trim();\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) && (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\n// answers from the AI, matched to the questions by position (\"List people for lookup\" -> \"Ask AI (OpenRouter Gemma)\" keep the same order)\nconst lookups = $('List people for lookup1').all().map(i => i.json);\nconst inItems = $input.all();\nconst answers = new Map();\nif (!(inItems.length === 1 && inItems[0].json && inItems[0].json._lookup === false)) {\n  inItems.forEach((it, idx) => {\n    const L = lookups[idx];\n    if (!L || !L._lookup) return;\n    let a = null;\n    try {\n      const msg = it.json?.choices?.[0]?.message?.content;\n      const text = typeof msg === 'string' ? msg\n        : Array.isArray(msg) ? msg.map(p => (typeof p === 'string' ? p : p?.text) || '').join('')\n        : (it.json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\n      const m = text.match(/\\{[\\s\\S]*\\}/);\n      a = m ? JSON.parse(m[0]) : null;\n    } catch (e) { a = null; }\n    if (!a) return;\n    const res = { gender: '', location: '' };\n    if (L.askGender && a.gender_sure === true && ['Male', 'Female', 'Business'].includes(str(a.gender))) res.gender = str(a.gender);   // only when the AI is sure\n    if (L.askPlace && a.place_sure === true && /^[A-Za-z][A-Za-z .\\-]{1,39}$/.test(str(a.location))) res.location = properText(a.location);\n    answers.set(L.key, res);\n  });\n}\nconst clean = j => Object.fromEntries(Object.entries(j).filter(([k]) => !k.startsWith('_')));\n\nconst out = [];\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (j._kind !== 'demurrage') continue;\n  const row = { ...j };\n  const a = answers.get(keyOf(j));\n  if (a && j._askGender && a.gender) row['GENDER'] = a.gender;\n  out.push({ json: clean(row) });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        848
+      ],
+      "id": "58b35278-7aa7-46a6-b2d1-9dcd08e923ac",
+      "name": "Finish demurrage rows"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1201294808,
+          "mode": "list",
+          "cachedResultName": "TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1201294808"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        528
+      ],
+      "id": "3fb9a23a-b7fb-4028-8145-34af42b90ab7",
+      "name": "Get row(s) in sheet1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CUSTOMER OVERVIEW",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        528
+      ],
+      "id": "fe908eaf-4eb8-4dec-baf5-330501d83d28",
+      "name": "Get CUSTOMER OVERVIEW rows1",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "DEMURRAGE",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        528
+      ],
+      "id": "8f3fb477-2744-4c34-9a77-da24ff49b7bb",
+      "name": "Get DEMURRAGE rows1",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "notes": "Reads what is already in DEMURRAGE so the same invoice rows are never added twice."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= SETTINGS =================\nconst TEST_MODE = true;            // true = trial run: only the first TEST_LIMIT clients (newest activity first). false = every client.\nconst TEST_LIMIT = 40;\nconst TEST_NEWEST_FIRST = true;    // trial picks clients with the most recent activity so 2024+ invoices and demurrage show up\nconst DEMURRAGE_FROM = Date.UTC(2024, 0, 1);   // only invoices created from 01/01/2024 are tested for demurrage\nconst FREE_DAYS = 4;               // day 0 = invoice created, days 1-4 are free; counting starts on day 5 (12/12 -> 17/12)\nconst FEE_PER_DAY = 1000;          // naira per day, per invoice\nconst NEW_PAYMENT_DAYS = 7;        // LATEST PAYMENT STATUS is only filled when the latest Received payment is this recent\nconst COUNT_ON_EVERY_ROW = false;  // false = DUE DAYS COUNT and DUE AMOUNT only on the first row of an invoice\nconst TIERS = [\n  { min: 10, name: 'VIP Client' }, { min: 5, name: 'Loyal Client' }, { min: 3, name: 'Repeat Client' },\n  { min: 2, name: 'Returning Client' }, { min: 1, name: 'New Client' },\n];\nconst ACTIVE_DAYS = 180;\nconst INCONSISTENT_DAYS = 365;\nconst AREAS = ['Lagos', 'Abuja'];                       // LOCATION is taken from the address text when the city is written there\nconst EXCLUDE_FROM_FREQUENT = [];                       // e.g. ['FULL & PART RESTORATION'] to leave a service category out of FREQUENT SERVICES\nconst OPEN_STATUSES = ['assigned', 'in progress', 'completed', 'approved for collection'];   // STATUS OF TASK values that mean the item is still with us\nconst PHONE_TEXT_PREFIX = \"'\";\nconst OVERVIEW_COLUMNS = ['NO','NAME','GENDER','PHONE NUMBER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','PREFERRED CONTACT CHANNEL','HOW THEY HEARD ABOUT US','FIRST TOUCH','SECOND TOUCH','LAST TOUCH','TOTAL TOUCHES','DAYS SINCE LAST TOUCH','TOTAL AMOUNT SPENT','OUTSTANDING BALANCE','AVERAGE SPEND PER TOUCH','CUSTOMER TYPE','CUSTOMER STATUS','FREQUENT SERVICES','LATEST DELIVERY STATUS','LATEST PAYMENT STATUS','LATEST WORK STATUS','LATEST ONBOARDING STATUS','FIRST PURCHASE FEEDBACK','LATER FEEDBACK','NOTES'];\nconst DEMURRAGE_COLUMNS = ['DATE','INVOICE ID','NAME','PHONE NUMBER','GENDER','EMAIL ADDRESS','HOME ADDRESS','SOCIAL MEDIA HANDLE','SOCIALS','DUE DAYS COUNT','DUE AMOUNT','AMOUNT CHARGED','FEEDBACKS'];\nconst FILL_IF_EMPTY = ['NO','NAME','PHONE NUMBER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','HOW THEY HEARD ABOUT US'];   // existing rows: only filled when the cell is empty\n\n// service category boxes: [exact column name, label]\nconst BOXES = [\n  ['FULL & PART RESTORATION','Restoration'],['METALIC','Metalic'],['CHAMELEON','Chameleon'],['DELUXE','Deluxe'],['SPA TREATMENT','Spa Treatment'],\n  ['INNER MARCO','Inner Marco'],['FLOOR LEATHER CHANGE','Floor Leather Change'],['PADDING','Padding'],['ADJUSTMENT','Adjustment'],['REPAIRS','Repairs'],\n  ['GLUEING','Glueing'],['ELASTIC CHANGE','Elastic Change'],['HANDLE CHANGE','Handle Change'],['ZIP CHANGE','Zip Change'],['ZIP HEAD','Zip Head'],\n  ['EXPANSION','Expansion'],['HEEL CAP & HEEL REPLACEMENT','Heel Cap & Heel Replacement'],['CLEANING','Cleaning'],['FULL & HALF SOLE CHANGE','Full & Half Sole Change'],\n  ['HEEL REPAIR','Heel Repair'],['STRAP FIXING','Strap Fixing'],['AUTO MOBILE SPA','Automobile Spa'],['AUTOMOBILE','Automobile'],['AUTOMOBILE REPAIRS','Automobile Repairs'],\n  ['BELT GLUEING','Belt Glueing'],['TOE REPAIR','Toe Repair'],['LEATHER CHANGE','Leather Change'],['SOFA','Sofa'],['BELT','Belt'],['WATCH REPAIR','Watch Repair'],\n  ['ZIP REPAIR','Zip Repair'],['HANDLE REPAIR','Handle Repair'],['REDUCTION','Reduction'],['BELT REDUCTION','Belt Reduction'],['BELT REPAIR','Belt Repair'],\n  ['HOME FURNITURE','Home Furniture'],['METAL SPRAY','Metal Spray'],['BAG SHAPPER','Bag Shapper'],['ACCESSORIES','Accessories'],\n];\n\n// ================= HELPERS =================\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().replace(/[,:;]+$/, '').toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst isBlank = s => !s || /^(-+|n\\/?a|none|nil|null)$/i.test(s);\nconst truthy = v => v === true || /^(true|yes|1|✓|✔)$/i.test(String(v == null ? '' : v).trim());\nconst money = v => { const n = parseFloat(str(v).replace(/[^\\d.\\-]/g, '')); return isNaN(n) ? 0 : n; };\nconst round2 = n => Math.round(n * 100) / 100;\nconst sum = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);\nconst get = (r, ...names) => { for (const n of names) { if (r[n] !== undefined && str(r[n]) !== '') return r[n]; } return ''; };\n\n// proper case; initials such as AA, PG (and A.A.) are left exactly as typed\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();                       // A.A.\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) &&\n        (letters.length <= 2 || (letters.length === 3 && mixed))) return w;                                      // AA, PG\n    return capWord(w);\n  }).join(' ');\n};\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst phoneShow = v => {\n  const raw = str(v).split(/[\\/,;&]|\\band\\b/i)[0].replace(/[^\\d+]/g, '');\n  if (raw.startsWith('+') && !raw.startsWith('+234')) return raw;\n  const k = phoneKeys(v)[0];\n  return k ? '0' + k : raw;\n};\nconst emailKey = v => { const s = str(v).toLowerCase().replace(/\\s+/g, ''); return /@/.test(s) ? s : ''; };\nconst handleKey = v => {\n  let s = str(v).toLowerCase().replace(/^https?:\\/\\/(www\\.)?(instagram\\.com|twitter\\.com|x\\.com|facebook\\.com)\\//, '')\n                .replace(/[\\/?].*$/, '').replace(/^@/, '').replace(/\\s+/g, '');\n  return (isBlank(s) || s.length < 3) ? '' : s;\n};\nconst addrKey = v => { const s = str(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return s.length >= 12 ? s : ''; };\nconst TITLES = new Set(['mr','mrs','ms','miss','dr','chief','engr','barr','pastor','alhaji','alhaja','prof','sir','madam','mal','hon','arc','capt','rev']);\nconst nameTokens = v => str(v).toLowerCase().replace(/[^a-z\\s]/g, ' ').split(/\\s+/).filter(t => t.length >= 3 && !TITLES.has(t));\nconst nameKey = v => nameTokens(v).join(' ');\nconst invKey = v => { const t = str(v); const m = t.match(/(\\d+)\\D*$/); return m ? 'I' + parseInt(m[1], 10) : t.toLowerCase().replace(/[^a-z0-9]/g, ''); };\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  return Date.UTC(y, m - 1, d);\n};\nconst pad = n => String(n).padStart(2, '0');\nconst fmt = ts => { const dt = new Date(ts); return pad(dt.getUTCDate()) + '/' + pad(dt.getUTCMonth() + 1) + '/' + dt.getUTCFullYear(); };\n\nconst normService = v => {                    // SERVICES dropdown: Milan / Monaco / Monaco & Milan\n  const s = str(v).toLowerCase();\n  const milan = /mil+[ai]+n/.test(s), monaco = /monaco/.test(s);\n  return milan && monaco ? 'Monaco & Milan' : milan ? 'Milan' : monaco ? 'Monaco' : '';\n};\nconst levelOf = r => {                        // anything that says \"express\" (service level or item description) makes the item Express\n  const lv = str(get(r, 'SERVICE LEVEL')).toLowerCase();\n  const ds = str(get(r, 'ITEM DESCRIPTION & TREATMENT REQUIRED')).toLowerCase();\n  if (/express/.test(lv) || /express/.test(ds)) return 'Express';\n  if (/standard/.test(lv)) return 'Standard';\n  return '';\n};\nconst isRecStatus = st => /(received|cleared|\\bpaid\\b)/i.test(st) && !/(not\\s+received|unpaid|not\\s+paid|yet\\s+to|verify)/i.test(st);\nconst genderOf = v => {\n  const s = str(v);\n  if (/^m(ale)?$/i.test(s) || /^man$/i.test(s)) return 'Male';\n  if (/^f(emale)?$/i.test(s) || /^(woman|lady)$/i.test(s)) return 'Female';\n  if (/business|organi[sz]ation|company/i.test(s)) return 'Business';\n  return '';\n};\nconst genderFromName = nm => {                // only what is certain from the name itself\n  const s = str(nm);\n  if (/\\b(ltd|limited|plc|llc|inc|enterprises?|ventures?|company)\\b\\.?/i.test(s)) return 'Business';\n  if (/^(mr|mister|sir|alhaji|master)\\b/i.test(s)) return 'Male';\n  if (/^(mrs|miss|ms|madam|alhaja)\\b/i.test(s)) return 'Female';\n  return '';\n};\nconst sourceOf = raw => {\n  const t = str(raw).replace(/\\s+/g, ' ').trim();\n  if (isBlank(t)) return '';\n  if (/refer|recommend|introduc|told (me|us)|word of mouth|friend|sister|brother|mother|\\bmum\\b|\\bdad\\b|father|cousin|colleague|aunt|uncle|wife|husband|boss|neighbo|family|relative|staff/i.test(t)) return 'Referral';\n  if (/\\binst\\w*|\\big\\b/i.test(t)) return 'Instagram';\n  return properText(t);\n};\n\n// which item rows does the money cover? find rows whose service amounts add up to the amount paid (+ discount); first choice = rows already marked Received, then oldest\nfunction subsetSum(items, target) {\n  if (target <= 0 || !items.length) return null;\n  const list = items.slice(0, 22);\n  let guard = 0, found = null;\n  const walk = (i, left, picked) => {\n    if (found || guard++ > 200000) return;\n    if (left === 0) { found = picked.slice(); return; }\n    if (i >= list.length || left < 0) return;\n    picked.push(list[i]); walk(i + 1, left - list[i].sa, picked); picked.pop();\n    walk(i + 1, left, picked);\n  };\n  walk(0, target, []);\n  return found;\n}\n\n// one invoice (same client + same invoice number)\nfunction judgeInvoice(rs) {\n  const dated = rs.filter(r => r.ts !== null);\n  const created = dated.length ? Math.min(...dated.map(r => r.ts)) : null;     // earliest date = invoice created\n  const sa = sum(rs, r => r.sa), disc = sum(rs, r => r.disc), paid = sum(rs, r => r.paid);\n  const rec = rs.some(r => r.isRec);\n  const payable = Math.max(0, sa - disc);\n  let fully;\n  if (payable > 0) fully = paid >= payable || (rec && paid === 0);              // \"Received\" with no amount written still means paid\n  else fully = rec || paid > 0;                                                // no service amounts written at all\n  const anyPaid = fully || paid > 0 || rec;\n  let paidRows = rs, unpaidRows = [];\n  if (!anyPaid) { paidRows = []; unpaidRows = rs; }\n  else if (!fully) {\n    const items = rs.filter(r => r.sa > 0).sort((a, b) => (Number(b.isRec) - Number(a.isRec)) || ((a.ts ?? Infinity) - (b.ts ?? Infinity)));\n    const cover = paid + disc;\n    let chosen = subsetSum(items, cover);\n    if (!chosen) { chosen = []; let left = cover; for (const it of items) if (left >= it.sa) { chosen.push(it); left -= it.sa; } }\n    const set = new Set(chosen);\n    paidRows = rs.filter(r => set.has(r) || !(r.sa > 0));\n    unpaidRows = items.filter(r => !set.has(r));\n  }\n  let payDate = created;                                                       // payment date = date of the Received row; no Received row = invoice created date\n  if (anyPaid) { const rr = rs.filter(r => r.isRec && r.ts !== null); if (rr.length) payDate = Math.max(...rr.map(r => r.ts)); }\n  return { created, payDate, fully, anyPaid, paid, paidRows, unpaidRows, rs };\n}\n\n// today (Lagos time, UTC+1)\nconst nowLagos = new Date(Date.now() + 3600000);\nconst TODAY = Date.UTC(nowLagos.getUTCFullYear(), nowLagos.getUTCMonth(), nowLagos.getUTCDate());\n\n// ================= 1. READ =================\nconst txItems = $('Get row(s) in sheet1').all();\nconst ovItems = $('Get CUSTOMER OVERVIEW rows1').all();\nconst dmItems = $input.all();\n\nconst rows = [];\nfor (const it of txItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const name = properText(get(r, 'NAME'));\n  if (!(name || str(get(r, 'PHONE NUMBER')) || str(get(r, 'EMAIL ADDRESS')) || str(get(r, 'TOTAL AMOUNT PAID')))) continue;\n  const status = str(get(r, 'PAYMENT STATUS'));\n  rows.push({\n    r, rn: it.json.row_number, ts: parseDate(get(r, 'DATE')), name,\n    invRaw: str(get(r, 'INVOICE ID')), inv: invKey(get(r, 'INVOICE ID')),\n    phones: phoneKeys(get(r, 'PHONE NUMBER')), email: emailKey(get(r, 'EMAIL ADDRESS')),\n    handle: handleKey(get(r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')), addr: addrKey(get(r, 'HOME ADDRESS')),\n    tokens: nameTokens(name), nkey: nameKey(name),\n    sa: money(get(r, 'SERVICE AMOUNT')), disc: money(get(r, 'DISCOUNT AMOUNT')), paid: money(get(r, 'TOTAL AMOUNT PAID')),\n    status, isRec: isRecStatus(status),\n  });\n}\n\n// ================= 2. GROUP ROWS INTO CLIENTS (same phone / email / handle, same address + name word, same full name) =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\nconst strong = row => [...row.phones.map(p => 'p:' + p), row.email && 'e:' + row.email, row.handle && 'h:' + row.handle].filter(Boolean);\nconst seen = new Map();\nrows.forEach((row, i) => { for (const k of strong(row)) { if (seen.has(k)) union(i, seen.get(k)); else seen.set(k, i); } });\n{\n  const byAddr = new Map();\n  rows.forEach((row, i) => {\n    if (!row.addr) return;\n    const list = byAddr.get(row.addr) || [];\n    for (const j of list) if (row.tokens.some(t => rows[j].tokens.includes(t))) union(i, j);\n    list.push(i); byAddr.set(row.addr, list);\n  });\n}\nconst byFullName = new Map();\nrows.forEach((row, i) => {\n  if (row.tokens.length < 2) return;\n  if (byFullName.has(row.nkey)) union(i, byFullName.get(row.nkey)); else byFullName.set(row.nkey, i);\n});\nconst rootsByName = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length && row.nkey) { const set = rootsByName.get(row.nkey) || new Set(); set.add(find(i)); rootsByName.set(row.nkey, set); }\n});\nconst nameOnly = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length || !row.nkey) return;\n  const roots = rootsByName.get(row.nkey);\n  if (roots && roots.size === 1) { union(i, [...roots][0]); return; }\n  if (nameOnly.has(row.nkey)) union(i, nameOnly.get(row.nkey)); else nameOnly.set(row.nkey, i);\n});\nconst clusters = new Map();\nrows.forEach((row, i) => { const k = find(i); (clusters.get(k) || clusters.set(k, []).get(k)).push(row); });\n\nlet selected = [...clusters.values()];\nif (TEST_MODE) {\n  selected = selected.filter(l => l.some(r => r.name) && l.some(r => r.phones.length));\n  if (TEST_NEWEST_FIRST) selected.sort((a, b) => Math.max(...b.map(r => r.ts ?? 0)) - Math.max(...a.map(r => r.ts ?? 0)));\n  selected = selected.slice(0, TEST_LIMIT);\n}\n\n// ================= 3. EXISTING SHEETS =================\nconst existing = [];\nfor (const it of ovItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['NAME']) && !str(r['PHONE NUMBER']) && !str(r['EMAIL ADDRESS'])) continue;\n  existing.push({\n    rowNumber: it.json.row_number, no: parseFloat(str(r['NO'])), raw: r,\n    phones: phoneKeys(r['PHONE NUMBER']), email: emailKey(r['EMAIL ADDRESS']), handle: handleKey(r['SOCIAL MEDIA HANDLE']),\n    addr: addrKey(r['HOME ADDRESS']), nkey: nameKey(r['NAME']), tokens: nameTokens(r['NAME']),\n  });\n}\nconst findExisting = c => {\n  const k = c.keys;\n  for (const e of existing) if (e.phones.some(p => k.phones.has(p)) || (e.email && k.emails.has(e.email)) || (e.handle && k.handles.has(e.handle))) return e;\n  for (const e of existing) if (e.nkey.split(' ').length >= 2 && k.names.has(e.nkey)) return e;\n  for (const e of existing) if (e.addr && k.addrs.has(e.addr) && e.tokens.some(t => k.tokens.has(t))) return e;\n  return null;\n};\nconst ovHeaders = new Map();\nfor (const it of ovItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') ovHeaders.set(nk(k), k);\nconst dmHeaders = new Map();\nfor (const it of dmItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') dmHeaders.set(nk(k), k);\nconst dmExisting = new Map();                                              // DATE | INVOICE ID | NAME already in DEMURRAGE -> how many rows\nfor (const it of dmItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['INVOICE ID']) && !str(r['NAME'])) continue;\n  const key = [str(r['DATE']), invKey(r['INVOICE ID']), phoneKeys(r['PHONE NUMBER'])[0] || nameKey(r['NAME'])].join('|');\n  dmExisting.set(key, (dmExisting.get(key) || 0) + 1);\n}\nconst only = (obj, headers, columns) => {\n  const res = {};\n  for (const [col, val] of Object.entries(obj)) {\n    if (col === 'row_number' || col.startsWith('_')) { res[col] = val; continue; }\n    const h = headers.get(col) || (!headers.size && columns.includes(col) ? col : null);\n    if (h) res[h] = val;\n  }\n  return res;\n};\n\n// ================= 4. WORK OUT EACH CLIENT =================\nconst customers = [];\nconst demurrageOut = [];\nfor (const list of selected) {\n  list.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity));\n  const newest = [...list].reverse();\n  const latest = fn => { for (const row of newest) { const v = fn(row); if (v) return v; } return ''; };\n  const nameCounts = new Map();                                   // same phone / email = same person even when the name is spelt differently: use the spelling used most\n  for (const row of list) {\n    if (!row.name) continue;\n    const k = row.nkey || row.name.toLowerCase();\n    const c = nameCounts.get(k) || { n: 0, name: row.name, ts: -1 };\n    c.n++; if ((row.ts ?? 0) >= c.ts) { c.ts = row.ts ?? 0; c.name = row.name; }\n    nameCounts.set(k, c);\n  }\n  const pickedName = [...nameCounts.values()].sort((a, b) => b.n - a.n || b.ts - a.ts)[0]?.name || '';\n\n  const invMap = new Map();\n  for (const row of list) { const k = row.inv || ('D' + (row.ts ?? 'x')); (invMap.get(k) || invMap.set(k, []).get(k)).push(row); }\n\n  const touches = [];\n  const dem = [];\n  let lastNewPay = null;\n  for (const [, rs] of invMap) {\n    const j = judgeInvoice(rs);\n    if (j.created === null) continue;\n    const isOld = j.created < DEMURRAGE_FROM;\n    if (j.anyPaid || isOld) {\n      touches.push({ ts: j.payDate ?? j.created, paid: j.anyPaid ? j.paid : 0, rows: j.anyPaid ? j.paidRows : rs });\n      const recRows = rs.filter(r => r.isRec && r.ts !== null).sort((a, b) => a.ts - b.ts);\n      if (recRows.length) {\n        const lr = recRows[recRows.length - 1], age = Math.round((TODAY - lr.ts) / 86400000);\n        if (age >= 0 && age <= NEW_PAYMENT_DAYS && (!lastNewPay || lr.ts > lastNewPay.ts)) lastNewPay = { ts: lr.ts, status: lr.status };\n      }\n    }\n    if (j.unpaidRows.length && !isOld) {\n      const count = Math.round((TODAY - j.created) / 86400000) - FREE_DAYS;\n      if (count >= 1) dem.push({ rows: j.unpaidRows.slice().sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity)), count, amount: count * FEE_PER_DAY });\n    }\n  }\n\n  // ---- demurrage rows: the unpaid rows as they are (not a summary), count and amount per invoice ----\n  const clientGender = latest(r => genderOf(get(r.r, 'GENDER'))) || genderFromName(pickedName);\n  const dmUsed = new Map();\n  for (const d of dem) {\n    d.rows.forEach((row, idx) => {\n      const first = idx === 0 || COUNT_ON_EVERY_ROW;\n      const rowDate = row.ts !== null ? fmt(row.ts) : str(get(row.r, 'DATE'));\n      const key = [rowDate, row.inv, row.phones[0] || row.nkey].join('|');\n      const nth = (dmUsed.get(key) || 0) + 1; dmUsed.set(key, nth);\n      if (nth <= (dmExisting.get(key) || 0)) return;                          // already in DEMURRAGE\n      const gender = genderOf(get(row.r, 'GENDER')) || clientGender;\n      const obj = {\n        'DATE': rowDate,\n        'INVOICE ID': row.invRaw,\n        'NAME': row.name,\n        'PHONE NUMBER': phoneShow(get(row.r, 'PHONE NUMBER')) ? PHONE_TEXT_PREFIX + phoneShow(get(row.r, 'PHONE NUMBER')) : '',\n        'GENDER': gender,\n        'EMAIL ADDRESS': emailKey(get(row.r, 'EMAIL ADDRESS')),\n        'HOME ADDRESS': properText(get(row.r, 'HOME ADDRESS')),\n        'SOCIAL MEDIA HANDLE': str(get(row.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')),\n        'SOCIALS': properText(get(row.r, 'SOCIALS')),\n        'DUE DAYS COUNT': first ? d.count : '',\n        'DUE AMOUNT': first ? d.amount : '',\n        'AMOUNT CHARGED': '',\n        'FEEDBACKS': str(get(row.r, 'FEEDBACKS', 'REVIEWS')),\n      };\n      demurrageOut.push({\n        sortTs: row.ts ?? 0,\n        json: { ...only(obj, dmHeaders, DEMURRAGE_COLUMNS), _kind: 'demurrage', _key: '', _name: row.name, _address: '', _askGender: !gender, _askPlace: false },\n      });\n    });\n  }\n\n  // ---- customer overview row (only clients with at least one touch) ----\n  const n = touches.length;\n  if (!n) continue;\n  const dates = touches.map(t => t.ts).sort((a, b) => a - b);\n  const days = Math.max(0, Math.round((TODAY - dates[n - 1]) / 86400000));\n  const total = round2(sum(touches, t => t.paid));\n  const type = TIERS.find(t => n >= t.min)?.name || '';\n  const openItem = !!lastNewPay || list.some(r => {\n    const st = str(get(r.r, 'STATUS OF TASK')).toLowerCase();\n    return OPEN_STATUSES.includes(st) && isBlank(str(get(r.r, 'PICKUP DATE'))) && !/(picked|collected|delivered)/i.test(str(get(r.r, 'PICK-UP STATUS')));\n  });\n  const status = openItem || days <= ACTIVE_DAYS ? 'Active Customer' : days <= INCONSISTENT_DAYS ? 'Inconsistent Customer' : 'Inactive Customer';\n\n  // FREQUENT SERVICES: services, service categories and service levels are counted separately; the most frequent of each (all of them when tied), joined on one line\n  const cSvc = new Map(), cCat = new Map(), cLvl = new Map();\n  for (const t of touches) for (const row of t.rows) {\n    const sv = normService(get(row.r, 'SERVICES', 'SERVICE CATAGORY', 'SERVICE CATEGORY'));\n    if (sv) cSvc.set(sv, (cSvc.get(sv) || 0) + 1);\n    for (const [col, label] of BOXES) {\n      if (EXCLUDE_FROM_FREQUENT.includes(col) || !truthy(row.r[col])) continue;\n      cCat.set(label, (cCat.get(label) || 0) + 1);\n    }\n    const lv = levelOf(row.r);\n    if (lv) cLvl.set(lv, (cLvl.get(lv) || 0) + 1);\n  }\n  const top = m => { if (!m.size) return ''; const mx = Math.max(...m.values()); return [...m.entries()].filter(([, c]) => c === mx).map(([k]) => k).sort().join(', '); };\n  const frequent = [top(cSvc), top(cCat), top(cLvl)].filter(Boolean).join(' - ');\n\n  const outRow = newest.find(row => !isBlank(str(row.r['OUTSTANDING AMOUNT'])) && money(row.r['OUTSTANDING AMOUNT']) > 0);\n  const outstanding = outRow ? round2(money(outRow.r['OUTSTANDING AMOUNT'])) : '';\n\n  const address = latest(row => properText(get(row.r, 'HOME ADDRESS')));\n  const area = AREAS.find(a => new RegExp('\\\\b' + a + '\\\\b', 'i').test(address)) || '';\n  const heard = sourceOf(latest(row => { const v = str(get(row.r, 'HOW DID YOU HEAR ABOUT US')); return isBlank(v) ? '' : v; }));\n  const name = pickedName;\n  const gender = latest(r => genderOf(get(r.r, 'GENDER'))) || genderFromName(name);\n\n  const c = {\n    keys: {\n      phones: new Set(list.flatMap(r => r.phones)), emails: new Set(list.map(r => r.email).filter(Boolean)),\n      handles: new Set(list.map(r => r.handle).filter(Boolean)), names: new Set(list.map(r => r.nkey).filter(k => k.split(' ').length >= 2)),\n      addrs: new Set(list.map(r => r.addr).filter(Boolean)), tokens: new Set(list.flatMap(r => r.tokens)),\n    },\n  };\n  const json = {\n    'NAME': name,\n    'PHONE NUMBER': latest(r => phoneShow(get(r.r, 'PHONE NUMBER'))),\n    'EMAIL ADDRESS': latest(r => emailKey(get(r.r, 'EMAIL ADDRESS'))),\n    'HOME ADDRESS': address,\n    'LOCATION': area,\n    'SOCIAL MEDIA HANDLE': latest(r => { const v = str(get(r.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')); return isBlank(v) ? '' : v; }),\n    'HOW THEY HEARD ABOUT US': heard,\n    'FIRST TOUCH': fmt(dates[0]),\n    'SECOND TOUCH': n >= 2 ? fmt(dates[1]) : '',\n    'LAST TOUCH': fmt(dates[n - 1]),\n    'TOTAL TOUCHES': n,\n    'DAYS SINCE LAST TOUCH': days,\n    'TOTAL AMOUNT SPENT': total,\n    'OUTSTANDING BALANCE': outstanding,\n    'AVERAGE SPEND PER TOUCH': round2(total / n),\n    'CUSTOMER TYPE': type,\n    'CUSTOMER STATUS': status,\n    'FREQUENT SERVICES': frequent,\n    'LATEST PAYMENT STATUS': lastNewPay ? properText(lastNewPay.status) : '',       // only when the client has just paid\n  };\n  if (gender) json['GENDER'] = gender;\n  if (json['PHONE NUMBER']) json['PHONE NUMBER'] = PHONE_TEXT_PREFIX + json['PHONE NUMBER'];\n\n  const e = findExisting(c);\n  let item, askGender, askPlace;\n  if (e) {\n    const upd = { row_number: e.rowNumber };\n    for (const [col, val] of Object.entries(json)) {\n      if (FILL_IF_EMPTY.includes(col) || col === 'GENDER') { if (!str(e.raw[col]) && val !== '') upd[col] = val; }\n      else upd[col] = val;\n    }\n    if (!Number.isFinite(e.no) && !str(e.raw['NO'])) upd['NO'] = e.rowNumber - 1;\n    askGender = !str(e.raw['GENDER']) && !gender;\n    askPlace = !str(e.raw['LOCATION']) && !area && !!(str(e.raw['HOME ADDRESS']) || address);\n    item = { obj: upd, address: str(e.raw['HOME ADDRESS']) || address, e };\n  } else {\n    askGender = !gender;\n    askPlace = !area && !!address;\n    item = { obj: { NO: null, ...json }, address, e: null };\n  }\n  customers.push({\n    sortTs: dates[0], e: item.e,\n    json: { ...item.obj, _kind: 'customer', _key: '', _name: name, _address: item.address, _askGender: askGender, _askPlace: askPlace },\n  });\n}\n\n// ================= 5. NEW CLIENTS GET THE NEXT PLAIN NUMBER; ONLY EXISTING COLUMNS ARE WRITTEN =================\ncustomers.sort((a, b) => a.sortTs - b.sortTs || String(a.json.NAME).localeCompare(String(b.json.NAME)));\nconst nums = existing.map(e => e.no).filter(v => !isNaN(v));\nlet nextNo = (nums.length ? Math.max(...nums, existing.length) : existing.length) + 1;\nconst usedRows = new Set();\nconst out = [];\nfor (const c of customers) {\n  if (c.e) {\n    if (usedRows.has(c.e.rowNumber)) continue;\n    usedRows.add(c.e.rowNumber);\n  } else {\n    c.json.NO = nextNo++;\n  }\n  out.push({ json: only(c.json, ovHeaders, OVERVIEW_COLUMNS) });\n}\ndemurrageOut.sort((a, b) => a.sortTs - b.sortTs);\nfor (const d of demurrageOut) out.push({ json: d.json });\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        528
+      ],
+      "id": "52830e23-eb49-4601-b194-2d17122cec1c",
+      "name": "Work out invoices, clients and demurrage1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One question to the AI (OpenRouter) per person: GENDER and/or the city for the address, only where the cell is still blank.\nconst SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\n\nconst map = new Map();\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (!j._askGender && !j._askPlace) continue;\n  if (!String(j._name || '').trim()) continue;\n  const key = keyOf(j);\n  const cur = map.get(key) || { key, name: String(j._name).trim(), address: j._askPlace ? String(j._address || '').trim() : '', askGender: false, askPlace: false };\n  cur.askGender = cur.askGender || !!j._askGender;\n  cur.askPlace = cur.askPlace || !!j._askPlace;\n  map.set(key, cur);\n}\n\nconst out = [];\nfor (const L of map.values()) {\n  const tasks = [];\n  if (L.askGender) tasks.push(\n    '1. GENDER of the client \"' + L.name + '\". Look at the name and use your knowledge of the origin and meaning of names (Igbo, Yoruba, Hausa, Edo, English and others), and the web search results provided with this message. ' +\n    'Answer \"Male\" or \"Female\" for a person, or \"Business\" if the name is an organisation, company or shop. ' +\n    'You must not guess: if the name is unisex, unfamiliar or not 100% clear, leave gender as an empty string and set gender_sure to false.');\n  if (L.askPlace) tasks.push(\n    '2. LOCATION. The address recorded is \"' + L.address + '\". Use the web search results provided with this message to find where this place or address is. ' +\n    'If the search results confirm it is in a city in Nigeria, give the city only in \"location\" (for example Abuja or Lagos) and set place_sure to true. ' +\n    'If it cannot be 100% confirmed by the search results, leave location as an empty string and set place_sure to false. Never guess.');\n  const prompt =\n    'You are checking client records for a leather care business in Nigeria. Do only the task(s) below.\\n' + tasks.join('\\n') + '\\n' +\n    'Reply with ONLY one JSON object, no other text and no markdown, exactly in this shape: ' +\n    '{\"gender\":\"\",\"gender_sure\":false,\"location\":\"\",\"place_sure\":false}. Leave the parts you were not asked about empty.';\n  out.push({ json: { _lookup: true, key: L.key, name: L.name, address: L.address, askGender: L.askGender, askPlace: L.askPlace, prompt } });\n}\nif (!out.length) out.push({ json: { _lookup: false } });\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        528
+      ],
+      "id": "4874b9f6-ff46-45d9-a4a7-7bdd30785c81",
+      "name": "List people for lookup1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "65ace81b-2410-43e7-97b0-2fb0ea98be71",
+              "leftValue": "={{ $json._lookup }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        528
+      ],
+      "id": "88448f9f-68ca-49c9-bd4f-02e7d394e78a",
+      "name": "Anyone to look up?1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\nconst str = v => (v === null || v === undefined) ? '' : String(v).trim();\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) && (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\n// answers from the AI, matched to the questions by position (\"List people for lookup\" -> \"Ask AI (OpenRouter Gemma)\" keep the same order)\nconst lookups = $('List people for lookup1').all().map(i => i.json);\nconst inItems = $input.all();\nconst answers = new Map();\nif (!(inItems.length === 1 && inItems[0].json && inItems[0].json._lookup === false)) {\n  inItems.forEach((it, idx) => {\n    const L = lookups[idx];\n    if (!L || !L._lookup) return;\n    let a = null;\n    try {\n      const msg = it.json?.choices?.[0]?.message?.content;\n      const text = typeof msg === 'string' ? msg\n        : Array.isArray(msg) ? msg.map(p => (typeof p === 'string' ? p : p?.text) || '').join('')\n        : (it.json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\n      const m = text.match(/\\{[\\s\\S]*\\}/);\n      a = m ? JSON.parse(m[0]) : null;\n    } catch (e) { a = null; }\n    if (!a) return;\n    const res = { gender: '', location: '' };\n    if (L.askGender && a.gender_sure === true && ['Male', 'Female', 'Business'].includes(str(a.gender))) res.gender = str(a.gender);   // only when the AI is sure\n    if (L.askPlace && a.place_sure === true && /^[A-Za-z][A-Za-z .\\-]{1,39}$/.test(str(a.location))) res.location = properText(a.location);\n    answers.set(L.key, res);\n  });\n}\nconst clean = j => Object.fromEntries(Object.entries(j).filter(([k]) => !k.startsWith('_')));\n\nconst out = [];\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (j._kind !== 'customer') continue;\n  const row = { ...j };\n  const a = answers.get(keyOf(j));\n  if (a) {\n    if (j._askGender && a.gender) row['GENDER'] = a.gender;\n    if (j._askPlace && a.location) {\n      row['LOCATION'] = a.location;\n      // the address is completed with the city only when it is being written (new row, or an empty address cell), the city is not already in it, and Google confirmed it\n      const addr = str(row['HOME ADDRESS']);\n      if ('HOME ADDRESS' in row && addr && !new RegExp('\\\\b' + a.location.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\\\b', 'i').test(addr)) row['HOME ADDRESS'] = addr.replace(/[,\\s]+$/, '') + ', ' + a.location;\n    }\n  }\n  out.push({ json: clean(row) });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        528
+      ],
+      "id": "db2bfdaa-2ce6-478e-9fe8-4ec75922acce",
+      "name": "Finish client rows1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2c402ac-6a56-49ce-9dce-ee4af93dbd03",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2544,
+        528
+      ],
+      "id": "c56d38f3-7b7c-4f3f-8042-090f0a2a78d7",
+      "name": "Existing client?1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CUSTOMER OVERVIEW",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2768,
+        432
+      ],
+      "id": "1ec715e9-c604-4cba-9a1c-0aaddab1284b",
+      "name": "Update existing client row1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CUSTOMER OVERVIEW",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2768,
+        624
+      ],
+      "id": "5dc46565-d5c8-474b-b210-2ce58b2bc12e",
+      "name": "Add new client row1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "DEMURRAGE",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIALS",
+              "displayName": "SOCIALS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE DAYS COUNT",
+              "displayName": "DUE DAYS COUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE AMOUNT",
+              "displayName": "DUE AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AMOUNT CHARGED",
+              "displayName": "AMOUNT CHARGED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FEEDBACKS",
+              "displayName": "FEEDBACKS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2544,
+        848
+      ],
+      "id": "a351415d-b4a7-48d7-a7fd-2d402368ebed",
+      "name": "Add rows to DEMURRAGE1"
+    }
+  ],
+  "connections": {
+    "Run test (click Execute workflow)": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get CUSTOMER OVERVIEW rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CUSTOMER OVERVIEW rows": {
+      "main": [
+        [
+          {
+            "node": "Get DEMURRAGE rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get DEMURRAGE rows": {
+      "main": [
+        [
+          {
+            "node": "Work out invoices, clients and demurrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out invoices, clients and demurrage": {
+      "main": [
+        [
+          {
+            "node": "List people for lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List people for lookup": {
+      "main": [
+        [
+          {
+            "node": "Anyone to look up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anyone to look up?": {
+      "main": [
+        [
+          {
+            "node": "Ask Google AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finish client rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add rows to DEMURRAGE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Google AI": {
+      "main": [
+        [
+          {
+            "node": "Finish client rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add rows to DEMURRAGE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish client rows": {
+      "main": [
+        [
+          {
+            "node": "Existing client?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing client?": {
+      "main": [
+        [
+          {
+            "node": "Update existing client row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add new client row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish demurrage rows": {
+      "main": [
+        [
+          {
+            "node": "Add rows to DEMURRAGE1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask AI (OpenRouter Gemma)": {
+      "main": [
+        [
+          {
+            "node": "Finish client rows1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finish demurrage rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Get CUSTOMER OVERVIEW rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CUSTOMER OVERVIEW rows1": {
+      "main": [
+        [
+          {
+            "node": "Get DEMURRAGE rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get DEMURRAGE rows1": {
+      "main": [
+        [
+          {
+            "node": "Work out invoices, clients and demurrage1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out invoices, clients and demurrage1": {
+      "main": [
+        [
+          {
+            "node": "List people for lookup1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List people for lookup1": {
+      "main": [
+        [
+          {
+            "node": "Anyone to look up?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anyone to look up?1": {
+      "main": [
+        [
+          {
+            "node": "Ask AI (OpenRouter Gemma)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finish client rows1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finish demurrage rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish client rows1": {
+      "main": [
+        [
+          {
+            "node": "Existing client?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing client?1": {
+      "main": [
+        [
+          {
+            "node": "Update existing client row1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add new client row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "blVQVYaRvmZ4VzVL",
+      "projectId": "WLAsCBM32Lg5ppxI",
+      "createdAt": "2026-12-13T16:22:01.788Z",
+      "updatedAt": "2026-12-13T16:22:01.788Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

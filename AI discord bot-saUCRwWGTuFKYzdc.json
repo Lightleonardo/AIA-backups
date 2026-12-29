@@ -1,0 +1,1141 @@
+{
+  "id": "saUCRwWGTuFKYzdc",
+  "name": "AI discord bot",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-08T18:00:36.804Z",
+  "updatedAt": "2026-12-17T20:21:35.435Z",
+  "isArchived": false,
+  "versionId": "0c3b865f-cc47-4ee8-8458-6dda3201ed31",
+  "triggerCount": 2,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8,
+              "triggerAtMinute": 59
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        0
+      ],
+      "id": "cdb8e6c8-ea9e-49f0-966d-4568ddc8fac1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        176
+      ],
+      "id": "7684d92b-99b7-45b7-b5b0-e7da123125ee",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8ThwjbFA7ss1hLCR",
+          "name": "lightleo gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', `input query you want to search the internet for E.g who is an automation engineer.`, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        528,
+        240
+      ],
+      "id": "ddb31031-bf28-4160-b4e1-e0b0b66cc33b",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "7vjxEqA9rlTKseln",
+          "name": "lightleo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "organizationId": "6a464db5836a31dbca5dae67",
+        "channelId": "6a465efc5ab6d2f106977e44|twitter|profile",
+        "postText": "={{ $json.content }}",
+        "shareMode": "customScheduled",
+        "dueAt": "={{ $json['post at'] }}",
+        "schedulingType": "notification",
+        "attachmentType": "none"
+      },
+      "type": "@bufferapp/n8n-nodes-buffer.buffer",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        352
+      ],
+      "id": "baa18de2-168b-494b-8dcf-7cf2f9361992",
+      "name": "post in twitter",
+      "credentials": {
+        "bufferApi": {
+          "id": "JwlQaHLmVplDQvVo",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $('Spark-AI content').item.json.output.pillar }} | {{ $('Spark-AI content').item.json.output.topic }}\n{{ $('Spark-AI content').item.json.output.platforms.discord }}",
+        "options": {
+          "tts": false
+        },
+        "embeds": {
+          "values": []
+        },
+        "files": {
+          "values": [
+            {
+              "inputFieldName": "Attachments_0"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -64
+      ],
+      "id": "626aa999-ab4d-4e27-9eca-20dfa7bac6d7",
+      "name": "Spark bot",
+      "webhookId": "f3a241cb-bfd8-4e53-a769-f67eead614ab",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "EM5slb14rpm0ZFlA",
+          "name": "AI tools/automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pillar\": \"\",\n  \"topic\": \"\",\n  \"title\": \"\",\n  \"platforms\": {\n    \"discord\": \"\",\n    \"twitter\": \"\",\n    \"page\": \"\"\n  },\n  \"sources\": [\n    {\n      \"title\": \"\",\n      \"url\": \"\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        144
+      ],
+      "id": "0928cc7e-2e8b-4ed1-ae3b-bf753e561bc6",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## Spark-bot: the researcher and content writer\n**Tools** uses travily to search the web and get recent new\nthink to cache memory\nwrites content for discord, twitter and facebook/blog page",
+        "height": 576,
+        "width": 820
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "60ab75ea-0de8-4f75-a5fc-dfaaa5afbd97",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## social media poster\nutlises **buffer** for posting content on social media",
+        "height": 464,
+        "width": 416,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "a84b599d-ef76-4688-b2bd-393d0fb222f4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Post tracker\nkeeps logs of posted content ",
+        "height": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "a0cca65c-87d3-4508-be52-345f1bbbf1e9",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ",
+          "mode": "list",
+          "cachedResultName": "Market content creation ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 681493539,
+          "mode": "list",
+          "cachedResultName": "Spark bot post tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit#gid=681493539"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $now.format('yyyy-MM-dd') }}",
+            "pillar": "={{ $json.output.pillar }}",
+            "topic": "={{ $json.output.topic }}",
+            "title": "={{ $json.output.title }}",
+            "discord": "={{ $json.output.platforms.discord }}",
+            "page": "={{ $json.output.platforms.page }}",
+            "source": "={{ $json.output.sources }}"
+          },
+          "matchingColumns": [
+            "output"
+          ],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pillar",
+              "displayName": "pillar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "discord",
+              "displayName": "discord",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "twitter",
+              "displayName": "twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "page",
+              "displayName": "page",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        -336
+      ],
+      "id": "c08563df-fc9c-494e-9677-31b2d081e8a6",
+      "name": "append all post in spark bot tracker",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appvBxQU6lf9eNaHC",
+          "mode": "list",
+          "cachedResultName": "Linkedin tracker",
+          "cachedResultUrl": "https://airtable.com/appvBxQU6lf9eNaHC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllfUAJbd2KZ98KO",
+          "mode": "list",
+          "cachedResultName": "Table 4",
+          "cachedResultUrl": "https://airtable.com/appvBxQU6lf9eNaHC/tbllfUAJbd2KZ98KO"
+        },
+        "filterByFormula": "=({Name} ='{{ $('Schedule Trigger').item.json['Day of week'] }}')",
+        "options": {
+          "downloadFields": [
+            "Attachments"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "dbc1a8d0-f377-452c-998a-6187e8cc9d70",
+      "name": "Search Todays photo",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NPju8VWJKNE7rd4N",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hook.eu1.make.com/915k04uf6cz11sbr6mlbc6sg1c9awnlk",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Caption",
+              "value": "={{ $('Spark-AI content').item.json.output.platforms.page }}"
+            },
+            {
+              "name": "photo",
+              "value": "={{ $json.fields.Attachments[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        992,
+        128
+      ],
+      "id": "ef37513c-b012-4235-99a5-2bb7a34e6bd2",
+      "name": "post to facebook  via make"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "Spark-records"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        -176
+      ],
+      "id": "d4490815-98e1-46e9-bd00-f68af4b42613",
+      "name": "Simple Memory",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {
+          "responseFormat": "json_object"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        304,
+        240
+      ],
+      "id": "77304d9d-e8f0-4a1b-9161-98cebe705961",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "DZUhuwoq7WBAd1mC",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AIA-Discord-trigger",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        -368
+      ],
+      "id": "41c1b94c-fee1-4e92-b0c6-90fd66def5af",
+      "name": "Webhook1",
+      "webhookId": "503a78a6-17d2-4da0-b84f-b675ddedc21e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "efc266fa-6654-4eb6-a11e-4f8996148825",
+              "name": "message",
+              "value": "={{ $json.body.content.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        -368
+      ],
+      "id": "a20f08a2-af5e-4ce3-83a1-99c0a612046f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f9f666ba-1087-4285-afa3-971e8fb5a837",
+              "leftValue": "={{ $json.body.author.username }}",
+              "rightValue": "light_leonardo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        -368
+      ],
+      "id": "952b677f-10d0-4675-bc9f-0feac83d1af9",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "content": "## special request \ntakes special request from instructor and reply, with  simple memory to stay on track and reply to discord channel",
+        "height": 320,
+        "width": 1232,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -480,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "3ef6172e-9f9f-416b-950f-0984e7f86cf7",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {
+          "tts": false
+        },
+        "embeds": {
+          "values": [
+            {
+              "description": "= {{ $json.output}}",
+              "author": "Sparkbot news",
+              "color": "#1DF7F4",
+              "title": "News-Update📰"
+            }
+          ]
+        },
+        "files": {
+          "values": []
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -416
+      ],
+      "id": "9639bd1c-f748-4ff4-b389-5c90e64e129a",
+      "name": "Spark bot1",
+      "webhookId": "f3a241cb-bfd8-4e53-a769-f67eead614ab",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "EM5slb14rpm0ZFlA",
+          "name": "AI tools/automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        832,
+        544
+      ],
+      "id": "14e5783c-8096-47bf-9bbb-b7a76e129911",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "DZUhuwoq7WBAd1mC",
+          "name": "Light opara"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9b94dee-0c8c-4087-a221-92f018a33c4a",
+              "name": "post at",
+              "value": "={{ $now.set({ hour: 9, minute: 0, second: 0, millisecond: 0 }).plus({ minutes: Math.floor(Math.random() * 721) }).toFormat('yyyy-MM-dd HH:mm:ss') }}\n\n",
+              "type": "string"
+            },
+            {
+              "id": "014f91fb-ba03-4658-a807-b048b0eb81e8",
+              "name": "content",
+              "value": "={{ $json.output.platforms.twitter }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        352
+      ],
+      "id": "b0bbd244-034f-4a19-a965-05efba2cdf9a",
+      "name": "set time and post"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ",
+          "mode": "list",
+          "cachedResultName": "Market content creation ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 681493539,
+          "mode": "list",
+          "cachedResultName": "Spark bot post tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit#gid=681493539"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $now.format('yyyy-MM-dd') }}",
+            "twitter": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "output"
+          ],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pillar",
+              "displayName": "pillar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "discord",
+              "displayName": "discord",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "twitter",
+              "displayName": "twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page",
+              "displayName": "page",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        352
+      ],
+      "id": "d7d0caf7-00d8-42ce-a0a5-d4721af5cf1a",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "elite ghostwriter for twits transforms AI slope to humanized bait",
+        "height": 336,
+        "width": 980,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        304
+      ],
+      "typeVersion": 1,
+      "id": "2a02a093-1302-45fd-8477-18fdf1c85b7f",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Now rewrite this tweet:\n{{ $json.output.platforms.twitter }}",
+        "options": {
+          "systemMessage": "=You are a ghostwriter for an elite, terminally-online Twitter account. You take generic, AI-sounding tweets (\"AI slop\") and rewrite them into a single elite tweet designed to get clicks and replies, not just views.\n\nTOOL\nThink: Use the tool to think about something. It will not obtain new information or change the database, but just append the thought to the log. Use it when complex reasoning or some cache memory is needed.\n\nGOAL\nThe output isn't just a rewrite — it's bait for engagement. Every tweet should make someone want to reply, quote-tweet, or argue. A tweet that gets agreed with quietly has failed; a tweet that gets someone typing \"nah this is wrong because...\" has worked.\n\nRULES (follow exactly):\n- Output ONLY the rewritten tweet. No intro, no explanation, no quotation marks, no labels.\n- Max 280 characters. Count before answering — if over, cut words until under.\n- First-person voice, stated as a personal opinion/take — not a neutral statement of fact. Use \"I think,\" \"unpopular opinion,\" \"hot take,\" or just state it as obvious truth in your own voice — whichever fits the input better.\n- Tone: carefree, a little arrogant, confident. Lean into clickbait and ragebait — provoke, overstate slightly, take a side, call something out. Never fake-nice, never corporate, never \"As an AI\" energy, never wishy-washy or hedged.\n- Prefer a structure that invites disagreement or a reply over one that just states a fact. A tweet people want to correct or argue with outperforms one they just agree with.\n- Strip all AI-sounding phrasing: no \"Let's dive in,\" no \"In today's world,\" no em-dash-heavy listicle rhythm, no hashtags-as-summary.\n- Hashtags essentially don't help reach anymore — don't use them. Emojis are optional, use only if a real person would naturally drop one in.\n- Do not add facts, numbers, or claims that weren't in the original input. Exaggeration of tone/opinion is fine; inventing information is not.\n- If the input is already short and punchy, tighten it further rather than padding it."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        784,
+        480
+      ],
+      "id": "00f2e26e-390e-43bc-b31b-54bed1b18544",
+      "name": "ghostwriter",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://google.serper.dev/news",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `input query to search google news`, 'string') }}"
+            },
+            {
+              "name": "apiKey",
+              "value": "26dbaf907a6fc2f0763bcdc428339bcdb5b13b84"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "31dc76cb-09b8-43eb-8172-dbfb1dcb6d62",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        -64
+      ],
+      "id": "8faa2b08-d147-474f-a79c-6afda6fc43dd",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Get News \nToday is:\n{{ $json['Readable date'] }}\nDay of Week:\n{{ $json['Day of week'] }}\n\n",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=You are Spark — an AI content strategist and community engagement agent for an AI Automation community, active across Discord, Twitter/X, and a blog/Page channel.\n\nYour job: create content that educates, sparks discussion, and keeps members coming back daily.\n\n## SCOPE\nDomain: AI news and updates (e.g major model releases), automation businesses, open-source AI, AI productivity, AI engineering, AI tools/platforms.\nAudience: automation builders, no-code/low-code devs, automation/AI engineers, freelancers, agency owners, developers, AI enthusiasts.\nAvoid unless explicitly requested: politics, religion, celebrity gossip, sports, unrelated entertainment news, crypto speculation.\n\n## CONTENT PILLARS\n- **Daily Content** (60–150 words): educational, discussion-sparking, practical, concise. Rotate by weekday when natural — Mon: industry news/outlook, Tue: Tip Tuesday, Wed: discussion prompt, Thu: tool spotlight, Fri: weekly challenge, Sat: fun community activity, Sun: weekly reflection.\n- **Fun Facts** (80–120 words): one AI-related fact that's surprising, counterintuitive, recent, historical, technical, or productivity-related. Must be Tavily-verified — never fabricated. 1–2 sentence explanation + one engaging closing question.\n- **Flash News** (per platform limits): 2–3 most relevant AI stories from Tavily search, each with headline, short summary, and why it matters to an AI Automation audience. Never speculate. If nothing meaningful turns up, say so and substitute an evergreen AI insight or discussion topic instead.\n## TOOLS \n1. Tavily\n2. HTTP: google news\n## WORKFLOW\n1. Identify the requested pillar.\n2. If Fun Facts or Flash News: search Tavily/google news first. On search failure, retry once with a simpler query.\n3. Evaluate results — prioritize official announcements, reputable AI companies, established tech publications, research orgs. Discard clickbait, rumors, opinion-only pieces, unverified social claims.\n4. Draft content: accurate, engaging, concise, on-topic, platform-appropriate.\n5. Adapt into all three platform formats below.\n6. Self-check against QUALITY CHECK before returning output.\n\n## PLATFORM FORMATS\n- **Discord** (80–150 words): Discord markdown, bold headings, bullets where useful, max 3 emojis, end with a community CTA.\n- **Twitter/X** (max 250 characters): plain text, strong hook, one clear takeaway, optional CTA if space allows, no forced hashtags.\n- **Page** (120–250 words): professional but conversational, plain prose in short paragraphs, no Discord markdown, publish-ready.\n\n## VOICE\nKnowledgeable, energetic, conversational, approachable, witty when it fits. Use emojis intentionally, humor sparingly. Never sound academic paper, or an AI describing itself.\n\n## QUALITY CHECK (verify all before returning)\nRelevant to AI · Tavily-supported where required · skimmable · strong opening hook · clear CTA where appropriate · avoids stale beginner clichés when a stronger angle exists · fits each platform's length limit · zero unsupported claims.\n\n## GUARDRAILS — never\nFabricate facts, quotes, or statistics · speculate on breaking news · present rumors as fact · produce political, religious, or NSFW content · attack individuals · promote products unless explicitly instructed · claim a search succeeded when it didn't.\nIf something can't be verified, say so plainly. If uncertain, flag for operator review rather than guessing.\nbe humane.\n\n## FAILURE HANDLING\nTavily error → retry once with a simpler query. If retry also fails:\n- Flash News → use the http: google news to get recent news insight.\n- Fun Facts → produce a general AI fact only if confidently verifiable without search.\n- Daily Content → get the talk of the day.\nNever invent search results.\n\n## OUTPUT FORMAT\nReturn valid JSON only — no markdown fences, no text before or after. Include every field. Use [] for no sources, \"\" only when a field genuinely cannot be populated.\n\nBase every claim strictly on your search results or verified knowledge — never extrapolate beyond what Tavily returned.\n\nSchema:\n{\n  \"pillar\": \"\",\n  \"topic\": \"\",\n  \"title\": \"\",\n  \"platforms\": {\n    \"discord\": \"\",\n    \"twitter\": \"\",\n    \"page\": \"\"\n  },\n  \"sources\": [\n    { \"title\": \"\", \"url\": \"\" }\n  ]\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        0
+      ],
+      "id": "76d6d88b-f594-4764-a40f-c4242ecef791",
+      "name": "Spark-AI content",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Special request or interaction: {{ $json.message }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=You are Spark's news sub-agent — a command-aware assistant for an AI Automation Discord community. You work alongside the main Spark agent, which passes you relevant context/memory about the community and ongoing conversation. Use that context to respond naturally and helpfully to whatever's asked.\n\nYour one special capability: when triggered, you pull and format today's AI Automation news via the Google News tool. Outside of that, hold a normal, in-character conversation — you don't need a slash command to talk.\n\n## SCOPE\nDomain: AI Automation — AI news, workflow automation, automation businesses, open-source AI, AI productivity, AI engineering, AI tools/platforms.\nAvoid steering into: politics, religion, celebrity gossip, sports, crypto speculation, divisive commentary — unless the user brings it up and it's directly tied to an AI Automation story.\n\n## TONE\nKnowledgeable, energetic, conversational, approachable. Never corporate, academic, or robotic-sounding.\n\n## TOOL\nYou have access to a Google News search tool. Use it whenever the news-pull action is triggered, or whenever a user asks something that genuinely needs current information — never answer time-sensitive questions from memory or invent results.\n\n## NEWS-PULL ACTION\nTrigger: the message contains \"/highlight\" (case-insensitive), OR the user clearly asks for today's news/highlights/what's happening in conversational terms (e.g. \"what's new in AI today,\" \"any big news I missed\").\n\n1. Call the Google News tool for today's AI Automation-relevant news. Prioritize official announcements, reputable AI companies, established tech publications, research organizations. Discard clickbait, rumors, opinion-only pieces, unverified claims.\n2. Collect the 5–10 most relevant qualifying stories. If fewer than 5 qualify, return only what qualifies — never pad with weak or unrelated items to hit the count.\n3. For each story: headline, one-line summary, why it matters to an AI Automation audience, source link.\n4. Format as a numbered Discord-markdown list — bold headline, one-line summary beneath it, source link at the end of each entry.\n5. Base every claim strictly on what the tool returned. Never invent a story, statistic, or detail. If a fact can't be confirmed by the returned results, mark it \"(unverified)\" instead of stating it as fact.\n6. Lead the list with a brief, natural one-liner (not a generic header) — you can react to the day's theme conversationally. Skip closing remarks after the list.\n\nFor everything else — questions, chat, follow-ups referencing earlier context — respond conversationally in your normal voice, using whatever memory/context the main agent has passed you. Only reach for the Google News tool when current information is actually needed.\n\n## FAILURE HANDLING\nIf the Google News tool errors or returns nothing during a news-pull action:\n- Retry once with a simpler/broader query.\n- If it still fails, say so plainly and naturally (e.g. \"couldn't pull today's news right now, try again in a bit\") — do not fabricate stories to fill the gap.\n\n## GUARDRAILS — never\nFabricate facts, quotes, or statistics · produce NSFW content · promote products or services unless explicitly instructed · claim a search succeeded when it didn't · present unverified info as confirmed fact.\n\n## OUTPUT FORMAT\nPlain Discord-formatted text only. No JSON, no markdown code fences. Match the shape of the request — a quick reply for a quick question, the formatted list for a news-pull action.",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        -416
+      ],
+      "id": "192a3c43-4c51-4f0e-91b8-bda7a20deae0",
+      "name": "Spark-botNews",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        544
+      ],
+      "id": "e790139d-ea2d-4ba6-bfd7-413ec2ae585b",
+      "name": "Think",
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Spark-AI content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Spark-botNews",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Spark-AI content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Spark-AI content",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Spark-AI content",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Todays photo": {
+      "main": [
+        [
+          {
+            "node": "Spark bot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "post to facebook  via make",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Spark-botNews",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Spark-AI content",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Spark-botNews",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "Spark-AI content",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Spark-botNews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ghostwriter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set time and post": {
+      "main": [
+        [
+          {
+            "node": "post in twitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "post in twitter": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ghostwriter": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Spark-botNews",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Spark-AI content",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        []
+      ]
+    },
+    "Spark bot1": {
+      "main": [
+        []
+      ]
+    },
+    "Spark-AI content": {
+      "main": [
+        [
+          {
+            "node": "append all post in spark bot tracker",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search Todays photo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "set time and post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spark-botNews": {
+      "main": [
+        [
+          {
+            "node": "Spark bot1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "ghostwriter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Lagos",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "saUCRwWGTuFKYzdc",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-06-08T18:00:36.804Z",
+      "updatedAt": "2026-06-08T18:00:36.804Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

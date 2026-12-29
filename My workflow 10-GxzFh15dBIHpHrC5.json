@@ -1,0 +1,338 @@
+{
+  "id": "GxzFh15dBIHpHrC5",
+  "name": "My workflow 10",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-11T13:27:07.639Z",
+  "updatedAt": "2026-09-11T19:45:30.420Z",
+  "isArchived": true,
+  "versionId": "a9f51ca2-9ea9-4fe7-9728-cb3c8ece464b",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1TFT9JO8aOuCLVgMls1RlEVGRCjpKjD35HxFOhhKTW80",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Lead Finder to Followup",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TFT9JO8aOuCLVgMls1RlEVGRCjpKjD35HxFOhhKTW80/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 601865345,
+          "mode": "list",
+          "cachedResultName": "follow ups",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TFT9JO8aOuCLVgMls1RlEVGRCjpKjD35HxFOhhKTW80/edit#gid=601865345"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        432
+      ],
+      "id": "548fc201-dd04-42dd-8d8a-2ee5db4cfa2c",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node — Calculate KPIs: Proposal-to-Meeting Conversion,\n// Drop-off Rate, and Pipeline Breakdown\n// Adjusted to actual field formats observed in sample data:\n//   - meeting_booked: free text (e.g. \"has booked a meeting\"), not true/false\n//   - proposal_confirmed / stop_followup / slack_notified: string \"TRUE\"/\"FALSE\"\n\nconst items = $input.all();\n\n// Handles \"TRUE\"/\"FALSE\" strings (case-insensitive), actual booleans, 1/0\nfunction toBool(val) {\n  if (typeof val === 'boolean') return val;\n  if (typeof val === 'number') return val === 1;\n  if (typeof val === 'string') return val.trim().toUpperCase() === 'TRUE' || val.trim() === '1';\n  return false;\n}\n\n// meeting_booked is free text, not a boolean field in this dataset.\n// ASSUMPTION: presence of the word \"booked\" = meeting booked.\n// CONFIRM: what value shows up for leads that have NOT booked a meeting?\nfunction isMeetingBooked(val) {\n  if (!val || typeof val !== 'string') return false;\n  return val.trim().toLowerCase().includes('booked');\n}\n\nlet totalProposals = 0;\nlet meetingsBooked = 0;\nlet droppedOff = 0;\nconst pipelineBreakdown = {};\n\nfor (const item of items) {\n  const row = item.json;\n\n  const hasProposal = row.proposal_sent_date !== null && row.proposal_sent_date !== undefined && String(row.proposal_sent_date).trim() !== '';\n  const meetingBooked = isMeetingBooked(row.meeting_booked);\n  const proposalConfirmed = toBool(row.proposal_confirmed);\n  const stopFollowup = toBool(row.stop_followup);\n\n  if (hasProposal) {\n    totalProposals++;\n\n    if (meetingBooked) {\n      meetingsBooked++;\n    }\n\n    // Drop-off: follow-ups stopped AND never confirmed\n    if (stopFollowup && !proposalConfirmed) {\n      droppedOff++;\n    }\n  }\n\n  // Pipeline breakdown by followup_status (all rows counted)\n  const status = (row.followup_status || 'unknown').trim();\n  pipelineBreakdown[status] = (pipelineBreakdown[status] || 0) + 1;\n}\n\nconst conversionRate = totalProposals > 0\n  ? +((meetingsBooked / totalProposals) * 100).toFixed(2)\n  : 0;\n\nconst dropOffRate = totalProposals > 0\n  ? +((droppedOff / totalProposals) * 100).toFixed(2)\n  : 0;\n\nconst pipelineBreakdownArray = Object.entries(pipelineBreakdown).map(([status, count]) => ({\n  followup_status: status,\n  count,\n  percent_of_total: +((count / items.length) * 100).toFixed(2)\n}));\n\nreturn [{\n  json: {\n    total_records: items.length,\n    total_proposals_sent: totalProposals,\n    meetings_booked: meetingsBooked,\n    proposal_to_meeting_conversion_rate_pct: conversionRate,\n    dropped_off_count: droppedOff,\n    drop_off_rate_pct: dropOffRate,\n    pipeline_breakdown: pipelineBreakdownArray\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        432
+      ],
+      "id": "30549003-7ac9-4bbe-a0ff-8663671897d2",
+      "name": "Code in JavaScript",
+      "retryOnFail": false,
+      "waitBetweenTries": 500,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        32,
+        640
+      ],
+      "id": "9b8c43b7-23d0-4786-8134-217ddcef499f",
+      "name": "HTTP Request",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "metric-kpi",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        432
+      ],
+      "id": "bc878f17-aef5-467d-bb88-3e378c5379e4",
+      "name": "Webhook",
+      "webhookId": "d83c6368-d37f-453e-9aa8-04cfc6765277",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2q3ynwjWWLMZv0cS",
+          "name": "Light-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        432
+      ],
+      "id": "52b48913-4f30-459d-9a9d-7aae0f862b87",
+      "name": "Send a message",
+      "webhookId": "3845b98f-f23c-4c35-bf73-0b98430272ad",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1056,
+        432
+      ],
+      "id": "a28cb9e6-caa2-41a6-9164-c957557f0ea7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "approvalOptions": {
+          "values": {}
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailHitlTool",
+      "typeVersion": 2.2,
+      "position": [
+        904,
+        856
+      ],
+      "id": "4c572ea8-15f3-4e0a-8291-b01b157b242d",
+      "name": "Gmail",
+      "webhookId": "a7972c48-1ee7-4b89-9bdc-9629e9d16bd9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        984,
+        1064
+      ],
+      "id": "570c0bbf-b373-4544-948f-839aa1feb098",
+      "name": "Send a message in Gmail",
+      "webhookId": "589c25d5-db82-4410-8856-941f5babc78c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1160,
+        648
+      ],
+      "id": "b72ba2d3-a498-4567-bd6a-a67b73319769",
+      "name": "AI Agent Tool"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1192,
+        856
+      ],
+      "id": "1db295f2-7484-491b-91ec-72ec4da3a663",
+      "name": "AI Agent Tool1"
+    }
+  ],
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timeSavedPerExecution": 1
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "GxzFh15dBIHpHrC5",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-11T13:27:07.639Z",
+      "updatedAt": "2026-09-11T13:27:07.639Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-14T20:10:16.586Z",
-  "createdAt": "2026-08-14T19:23:39.950Z",
   "id": "ciUOMnS0ZNzW3S1V",
   "name": "uget Chatbot",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-14T19:23:39.950Z",
+  "updatedAt": "2026-09-27T18:58:38.223Z",
   "isArchived": false,
+  "versionId": "ad3ee049-59cf-4cd2-912c-10520c6e7913",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -220,28 +223,26 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "ad3ee049-59cf-4cd2-912c-10520c6e7913",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-14T19:23:39.950Z",
-      "createdAt": "2026-08-14T19:23:39.950Z",
       "role": "workflow:owner",
       "workflowId": "ciUOMnS0ZNzW3S1V",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-14T19:23:39.950Z",
+      "updatedAt": "2026-08-14T19:23:39.950Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

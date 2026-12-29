@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-05T17:31:41.013Z",
-  "createdAt": "2026-08-05T17:31:21.318Z",
   "id": "iaajRuS5gnhOzwJf",
   "name": "pincone",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-05T17:31:21.318Z",
+  "updatedAt": "2026-08-05T17:31:41.013Z",
   "isArchived": false,
+  "versionId": "7adbbebb-74a6-4346-bf7a-47c2940cd0ab",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -383,26 +386,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "7adbbebb-74a6-4346-bf7a-47c2940cd0ab",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-05T17:31:21.318Z",
-      "createdAt": "2026-08-05T17:31:21.318Z",
       "role": "workflow:owner",
       "workflowId": "iaajRuS5gnhOzwJf",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-05T17:31:21.318Z",
+      "updatedAt": "2026-08-05T17:31:21.318Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

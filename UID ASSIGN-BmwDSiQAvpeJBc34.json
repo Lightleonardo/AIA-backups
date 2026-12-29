@@ -1,0 +1,197 @@
+{
+  "id": "BmwDSiQAvpeJBc34",
+  "name": "UID ASSIGN",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-12-22T12:07:58.345Z",
+  "updatedAt": "2026-12-26T21:56:12.659Z",
+  "isArchived": false,
+  "versionId": "4bcc3118-354c-4d3a-b339-deede5f30bc3",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "29234601-0324-49f2-9e3a-0e3afbc8eef4",
+      "name": "Run UID assignment"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1367523269,
+          "mode": "list",
+          "cachedResultName": " TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1367523269"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "58c3a53f-e50c-4d8d-b7a3-b91c1c6e237f",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= HELPERS =================\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().replace(/[,:;]+$/, '').toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst get = (r, ...names) => { for (const n of names) { if (r[n] !== undefined && str(r[n]) !== '') return r[n]; } return ''; };\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst emailKey = v => {\n  const s = str(v).toLowerCase().replace(/\\s+/g, '');\n  return /@/.test(s) ? s : '';\n};\n\nconst TITLES = new Set(['mr','mrs','ms','miss','dr','chief','engr','barr','pastor','alhaji','alhaja','prof','sir','madam','mal','hon','arc','capt','rev','sen']);\n// keep single-letter tokens (Cynthia O must differ from Cynthia)\nconst normTokens = v => str(v).toLowerCase().replace(/[^a-z\\s]/g, ' ').split(/\\s+/).filter(t => t.length >= 1 && !TITLES.has(t));\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  if (y >= 3000 && y < 4000) y -= 1000;\n  return Date.UTC(y, m - 1, d);\n};\n\nfunction lev(a, b) {\n  if (a === b) return 0;\n  const m = a.length, n = b.length;\n  if (Math.abs(m - n) > 3) return 99;\n  if (m > 500 || n > 500) return 99;\n  if (m === 0) return n;\n  if (n === 0) return m;\n  const prev = new Array(n + 1), cur = new Array(n + 1);\n  for (let j = 0; j <= n; j++) prev[j] = j;\n  for (let i = 1; i <= m; i++) {\n    cur[0] = i;\n    for (let j = 1; j <= n; j++) {\n      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n    }\n    for (let j = 0; j <= n; j++) prev[j] = cur[j];\n  }\n  return prev[n];\n}\n\n// name typo tolerance: only tokens length >= 5, 1 edit max (prevents Seun/Shan chain)\nfunction tokenMatch(a, b) {\n  if (a === b) return true;\n  if (Math.min(a.length, b.length) < 5) return false;\n  return lev(a, b) <= 1;\n}\nfunction namesMatch(ta, tb) {\n  if (ta.length !== tb.length || !ta.length) return false;\n  const sa = [...ta].sort(), sb = [...tb].sort();\n  for (let i = 0; i < sa.length; i++) if (!tokenMatch(sa[i], sb[i])) return false;\n  return true;\n}\n\n// ================= 1. READ ALL TRANSACTIONS =================\nconst inputItems = $input.all();\nconst txItems = inputItems.length ? inputItems : $('Get row(s) in sheet').all();\nconst rows = [];\n\nfor (const it of txItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const rn = it.json.row_number;\n  if (!rn) continue;\n\n  const rawName = str(get(r, 'NAME'));\n  const phones = phoneKeys(get(r, 'PHONE NUMBER'));\n  const email = emailKey(get(r, 'EMAIL ADDRESS'));\n  const sa = str(get(r, 'SERVICE AMOUNT'));\n  const paid = str(get(r, 'TOTAL AMOUNT PAID'));\n  const uid = str(get(r, 'UID'));\n  const inv = str(get(r, 'INVOICE ID'));\n\n  if (!rawName && !phones.length && !email && !sa && !paid && !uid && !inv) continue;\n\n  rows.push({\n    rn,\n    ts: parseDate(get(r, 'DATE')),\n    tokens: normTokens(rawName),\n    phones,\n    email,\n    existingUid: uid,\n  });\n}\nif (!rows.length) return [];\n\n// ================= 2. CLUSTER CLIENTS =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\n\n// 2a. same phone -> same client\nconst seenPhone = new Map();\nrows.forEach((row, i) => {\n  for (const p of row.phones) {\n    if (seenPhone.has(p)) union(i, seenPhone.get(p));\n    else seenPhone.set(p, i);\n  }\n});\n\n// 2b. same email -> same client\nconst seenEmail = new Map();\nrows.forEach((row, i) => {\n  if (!row.email) return;\n  if (seenEmail.has(row.email)) union(i, seenEmail.get(row.email));\n  else seenEmail.set(row.email, i);\n});\n\n// 2c. name match (exact or typo for tokens >=5, same token count) + phone/email conflict checks\n{\n  const byCount = new Map();\n  rows.forEach((row, i) => {\n    const c = row.tokens.length;\n    if (!c) return;\n    if (!byCount.has(c)) byCount.set(c, []);\n    byCount.get(c).push(i);\n  });\n\n  for (const [, idxs] of byCount) {\n    if (idxs.length < 2) continue;\n    for (let a = 0; a < idxs.length; a++) {\n      const i = idxs[a];\n      for (let b = a + 1; b < idxs.length; b++) {\n        const j = idxs[b];\n        if (!namesMatch(rows[i].tokens, rows[j].tokens)) continue;\n\n        const pi = rows[i].phones, pj = rows[j].phones;\n        if (pi.length && pj.length) {\n          let phoneOk = pi.some(x => pj.includes(x));\n          if (!phoneOk) {\n            outer: for (const x of pi) for (const y of pj) if (lev(x, y) === 1) { phoneOk = true; break outer; }\n          }\n          if (!phoneOk) continue;\n        }\n        const ei = rows[i].email, ej = rows[j].email;\n        if (ei && ej) {\n          if (!(ei === ej || lev(ei, ej) <= 1)) continue;\n        }\n        union(i, j);\n      }\n    }\n  }\n}\n\n// 2d. Golda exception: single-token cluster WITH contact + multi-token cluster WITHOUT contact\n//     if a multi-token no-contact name matches more than one single-contact cluster -> skip (ambiguity guard)\n{\n  const tmp = new Map();\n  rows.forEach((row, i) => {\n    const k = find(i);\n    if (!tmp.has(k)) tmp.set(k, { rep: i, list: [] });\n    tmp.get(k).list.push(row);\n  });\n\n  const info = [];\n  for (const [, obj] of tmp) {\n    const tokensSet = new Set();\n    let hasContact = false;\n    for (const r of obj.list) {\n      r.tokens.forEach(t => tokensSet.add(t));\n      if (r.phones.length || r.email) hasContact = true;\n    }\n    info.push({ rep: obj.rep, tokens: [...tokensSet], hasContact });\n  }\n\n  const singleContact = info.filter(x => x.tokens.length === 1 && x.hasContact);\n  const multiNoContact = info.filter(x => x.tokens.length >= 2 && !x.hasContact);\n\n  for (const mc of multiNoContact) {\n    const matched = new Set();\n    for (const t of mc.tokens) {\n      for (const sc of singleContact) {\n        const st = sc.tokens[0];\n        if (st === t || (Math.min(st.length, t.length) >= 5 && lev(st, t) <= 1)) matched.add(sc.rep);\n      }\n    }\n    if (matched.size === 1) union(mc.rep, [...matched][0]);\n  }\n}\n\n// Build final clusters\nconst clusters = new Map();\nrows.forEach((row, i) => {\n  const k = find(i);\n  (clusters.get(k) || clusters.set(k, []).get(k)).push(row);\n});\n\n// ================= 3. CHRONOLOGICAL ORDER =================\nconst infos = [...clusters.values()].map(list => {\n  const tsList = list.map(r => r.ts).filter(v => v !== null);\n  return {\n    list,\n    minTs: tsList.length ? Math.min(...tsList) : Infinity,\n    minRn: Math.min(...list.map(r => r.rn)),\n  };\n});\n\ninfos.sort((a, b) => {\n  if (a.minTs !== b.minTs) {\n    if (a.minTs === Infinity) return 1;\n    if (b.minTs === Infinity) return -1;\n    return a.minTs - b.minTs;\n  }\n  return a.minRn - b.minRn;\n});\n\n// ================= 4. ASSIGN LS01, LS02, ... =================\nlet nextNum = 1;\nconst out = [];\n\nfor (const { list } of infos) {\n  const uid = 'LS' + String(nextNum).padStart(2, '0');\n  nextNum++;\n\n  for (const row of list) {\n    if ((row.existingUid || '').toUpperCase() === uid) continue;\n    out.push({ json: { row_number: row.rn, UID: uid } });\n  }\n}\n\nout.sort((a, b) => a.json.row_number - b.json.row_number);\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a1d1270a-3945-4c54-80f3-3b7e0855d6f8",
+      "name": "Assign UID to Transactions"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1367523269,
+          "mode": "list",
+          "cachedResultName": " TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1367523269"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "UID",
+              "displayName": "UID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a689c2a0-0340-4080-9905-4d4ff0498fe9",
+      "name": "Update row in sheet",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run UID assignment": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Assign UID to Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign UID to Transactions": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "BmwDSiQAvpeJBc34",
+      "projectId": "WLAsCBM32Lg5ppxI",
+      "createdAt": "2026-12-22T12:07:58.345Z",
+      "updatedAt": "2026-12-22T12:07:58.345Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

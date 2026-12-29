@@ -1,0 +1,33 @@
+{
+  "id": "IUNMRGiGrf2X6qv1",
+  "name": "MADE",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-12-07T15:16:23.455Z",
+  "updatedAt": "2026-12-07T15:20:28.257Z",
+  "isArchived": true,
+  "versionId": "305f4cc5-9c51-4f3d-9c16-c474be6f537b",
+  "triggerCount": 0,
+  "nodes": [],
+  "connections": {},
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "IUNMRGiGrf2X6qv1",
+      "projectId": "WLAsCBM32Lg5ppxI",
+      "createdAt": "2026-12-07T15:16:23.455Z",
+      "updatedAt": "2026-12-07T15:16:23.455Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

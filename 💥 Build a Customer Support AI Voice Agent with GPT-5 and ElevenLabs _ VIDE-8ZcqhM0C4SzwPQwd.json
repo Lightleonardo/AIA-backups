@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-07-08T08:20:50.545Z",
-  "createdAt": "2026-07-06T13:04:11.262Z",
   "id": "8ZcqhM0C4SzwPQwd",
   "name": "💥 Build a Customer Support AI Voice Agent with GPT-5 and ElevenLabs _ VIDE",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-07-06T13:04:11.262Z",
+  "updatedAt": "2026-07-08T08:20:50.545Z",
   "isArchived": false,
+  "versionId": "00c80390-1412-4a85-bfc4-0429140d05db",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -311,26 +314,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "00c80390-1412-4a85-bfc4-0429140d05db",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-07-06T13:04:11.262Z",
-      "createdAt": "2026-07-06T13:04:11.262Z",
       "role": "workflow:owner",
       "workflowId": "8ZcqhM0C4SzwPQwd",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-07-06T13:04:11.262Z",
+      "updatedAt": "2026-07-06T13:04:11.262Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-08T20:21:48.189Z",
-  "createdAt": "2026-08-08T19:59:30.332Z",
   "id": "IU9EI8eUFLScsobE",
   "name": "Hotspot Bot C_Admin Monitoring",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-08T19:59:30.332Z",
+  "updatedAt": "2026-08-08T20:21:48.189Z",
   "isArchived": false,
+  "versionId": "c9298592-3d08-41cb-af25-b5b1b8a798fb",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -340,29 +343,27 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
     "binaryMode": "separate"
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp"
   },
-  "pinData": {},
-  "versionId": "c9298592-3d08-41cb-af25-b5b1b8a798fb",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-08T19:59:30.332Z",
-      "createdAt": "2026-08-08T19:59:30.332Z",
       "role": "workflow:owner",
       "workflowId": "IU9EI8eUFLScsobE",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-08T19:59:30.332Z",
+      "updatedAt": "2026-08-08T19:59:30.332Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

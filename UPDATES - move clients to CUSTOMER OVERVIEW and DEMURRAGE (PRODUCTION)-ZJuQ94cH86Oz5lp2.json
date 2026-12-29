@@ -1,0 +1,2261 @@
+{
+  "id": "ZJuQ94cH86Oz5lp2",
+  "name": "UPDATES - move clients to CUSTOMER OVERVIEW and DEMURRAGE (PRODUCTION)",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-12-18T13:02:33.044Z",
+  "updatedAt": "2026-12-20T20:29:17.030Z",
+  "isArchived": false,
+  "versionId": "835ba5ef-4ef3-441d-8bec-16de8576c07e",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        544
+      ],
+      "id": "b6faf902-e42e-4223-8ffd-46b8e7bde217",
+      "name": "Run test (click Execute workflow)"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1367523269,
+          "mode": "list",
+          "cachedResultName": " TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1367523269"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        544
+      ],
+      "id": "ad231802-2f24-4808-84f3-18ca045c283e",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CUSTOMERS OVERVIEW",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        544
+      ],
+      "id": "32d5d1cb-fd57-4c3c-b125-9117f5ddce9c",
+      "name": "Get CUSTOMER OVERVIEW rows",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1283980481,
+          "mode": "list",
+          "cachedResultName": "DEMURRAGE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1283980481"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        544
+      ],
+      "id": "d68f7bf6-6fe1-4d98-be37-71dda97e39f9",
+      "name": "Get DEMURRAGE rows",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      },
+      "notes": "Reads what is already in DEMURRAGE so the same invoice rows are never added twice."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= SETTINGS =================\nconst TEST_MODE = false;\nconst TEST_LIMIT = 40;\nconst TEST_NEWEST_FIRST = true;\nconst DEMURRAGE_FROM = Date.UTC(2025, 0, 1);   // DEMURRAGE only from 2025; CUSTOMER OVERVIEW from 2017 onward\nconst FREE_DAYS = 4;\nconst FEE_PER_DAY = 1000;\nconst NEW_PAYMENT_DAYS = 7;\nconst COUNT_ON_EVERY_ROW = false;\nconst TIERS = [\n  { min: 10, name: 'VIP Client' }, { min: 5, name: 'Loyal Client' }, { min: 3, name: 'Repeat Client' },\n  { min: 2, name: 'Returning Client' }, { min: 1, name: 'New Client' },\n];\nconst ACTIVE_DAYS = 180;\nconst INCONSISTENT_DAYS = 365;\nconst EXCLUDE_FROM_FREQUENT = [];\nconst OPEN_STATUSES = ['assigned', 'in progress', 'completed', 'approved for collection'];\nconst PHONE_TEXT_PREFIX = \"'\";\n\nconst OVERVIEW_COLUMNS = ['NO','UID','NAME','GENDER','PHONE NUMBER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','PREFERRED CONTACT CHANNEL','HOW THEY HEARD ABOUT US','FIRST TOUCH','SECOND TOUCH','LAST TOUCH','TOTAL TOUCHES','DAYS SINCE LAST TOUCH','TOTAL AMOUNT SPENT','OUTSTANDING BALANCE','AVERAGE SPEND PER TOUCH','CUSTOMER TYPE','CUSTOMER STATUS','FREQUENT SERVICES','LATEST DELIVERY STATUS','LATEST PAYMENT STATUS','LATEST WORK STATUS','LATEST ONBOARDING STATUS','FIRST PURCHASE FEEDBACK','LATER FEEDBACK','NOTES'];\nconst DEMURRAGE_COLUMNS = ['DATE','INVOICE ID','UID','NAME','PHONE NUMBER','GENDER','EMAIL ADDRESS','HOME ADDRESS','LOCATION','SOCIAL MEDIA HANDLE','SOCIALS','DUE DAYS COUNT','DUE AMOUNT','UNPAID AMOUNT','AMOUNT CHARGED','FEEDBACKS'];\nconst OVERWRITE_FROM_TX = ['NAME','PHONE NUMBER','EMAIL ADDRESS','SOCIAL MEDIA HANDLE','HOW THEY HEARD ABOUT US'];\n\nconst AREA_LIST = [\n  ['Abuja', /\\b(abuja|fct|federal capital territory|gwagwalada|kuje|bwari)\\b/i],\n  ['Lagos', /\\b(lagos|ikeja|ikoyi|lekki|ajah|surulere|yaba|apapa|oshodi|mushin|badagry|epe|ikorodu|victoria island|alimosho|agege)\\b/i],\n  ['Jos', /\\bjos\\b/i], ['Kano', /\\bkano\\b/i], ['Ibadan', /\\bibadan\\b/i],\n  ['Port Harcourt', /\\b(port harcourt|port-harcourt|ph)\\b/i],\n  ['Benin City', /\\b(benin city|benin)\\b/i], ['Kaduna', /\\bkaduna\\b/i],\n  ['Enugu', /\\benugu\\b/i], ['Owerri', /\\bowerri\\b/i], ['Aba', /\\baba\\b/i],\n  ['Uyo', /\\buyo\\b/i], ['Calabar', /\\bcalabar\\b/i], ['Warri', /\\bwarri\\b/i],\n  ['Asaba', /\\basaba\\b/i], ['Abeokuta', /\\babeokuta\\b/i], ['Ilorin', /\\bilorin\\b/i],\n  ['Makurdi', /\\bmakurdi\\b/i], ['Minna', /\\bminna\\b/i], ['Osogbo', /\\bosogbo\\b/i],\n  ['Akure', /\\bakure\\b/i], ['Ado-Ekiti', /\\bado[- ]?ekiti\\b/i], ['Lafia', /\\blafia\\b/i],\n  ['Lokoja', /\\blokoja\\b/i], ['Gombe', /\\bgombe\\b/i], ['Yola', /\\byola\\b/i],\n  ['Jalingo', /\\bjalingo\\b/i], ['Damaturu', /\\bdamaturu\\b/i], ['Maiduguri', /\\bmaiduguri\\b/i],\n  ['Sokoto', /\\bsokoto\\b/i], ['Katsina', /\\bkatsina\\b/i], ['Gusau', /\\bgusau\\b/i],\n  ['Birnin Kebbi', /\\bbirnin[- ]?kebbi\\b/i], ['Dutse', /\\bdutse\\b/i], ['Bauchi', /\\bbauchi\\b/i],\n  ['Awka', /\\bawka\\b/i], ['Umuahia', /\\bumuahia\\b/i], ['Yenagoa', /\\byenagoa\\b/i],\n  ['Abakaliki', /\\babakaliki\\b/i],\n];\nconst detectArea = addr => {\n  if (!addr) return '';\n  for (const [name, re] of AREA_LIST) if (re.test(addr)) return name;\n  return '';\n};\n\nconst BOXES = [\n  ['FULL & PART RESTORATION','Restoration'],['METALIC','Metalic'],['CHAMELEON','Chameleon'],['DELUXE','Deluxe'],['SPA TREATMENT','Spa Treatment'],\n  ['INNER MARCO','Inner Marco'],['FLOOR LEATHER CHANGE','Floor Leather Change'],['PADDING','Padding'],['ADJUSTMENT','Adjustment'],['REPAIRS','Repairs'],\n  ['GLUEING','Glueing'],['ELASTIC CHANGE','Elastic Change'],['HANDLE CHANGE','Handle Change'],['ZIP CHANGE','Zip Change'],['ZIP HEAD','Zip Head'],\n  ['EXPANSION','Expansion'],['HEEL CAP & HEEL REPLACEMENT','Heel Cap & Heel Replacement'],['CLEANING','Cleaning'],['FULL & HALF SOLE CHANGE','Full & Half Sole Change'],\n  ['HEEL REPAIR','Heel Repair'],['STRAP FIXING','Strap Fixing'],['AUTO MOBILE SPA','Automobile Spa'],['AUTOMOBILE','Automobile'],['AUTOMOBILE REPAIRS','Automobile Repairs'],\n  ['BELT GLUEING','Belt Glueing'],['TOE REPAIR','Toe Repair'],['LEATHER CHANGE','Leather Change'],['SOFA','Sofa'],['BELT','Belt'],['WATCH REPAIR','Watch Repair'],\n  ['ZIP REPAIR','Zip Repair'],['HANDLE REPAIR','Handle Repair'],['REDUCTION','Reduction'],['BELT REDUCTION','Belt Reduction'],['BELT REPAIR','Belt Repair'],\n  ['HOME FURNITURE','Home Furniture'],['METAL SPRAY','Metal Spray'],['BAG SHAPPER','Bag Shapper'],['ACCESSORIES','Accessories'],\n];\n\n// ================= HELPERS =================\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().replace(/[,:;]+$/, '').toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst isBlank = s => !s || /^(-+|n\\/?a|none|nil|null)$/i.test(s);\nconst truthy = v => v === true || /^(true|yes|1|✓|✔)$/i.test(String(v == null ? '' : v).trim());\nconst money = v => { const n = parseFloat(str(v).replace(/[^\\d.\\-]/g, '')); return isNaN(n) ? 0 : n; };\nconst round2 = n => Math.round(n * 100) / 100;\nconst sum = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);\nconst get = (r, ...names) => { for (const n of names) { if (r[n] !== undefined && str(r[n]) !== '') return r[n]; } return ''; };\n\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) &&\n        (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst phoneShow = v => {\n  const raw = str(v).split(/[\\/,;&]|\\band\\b/i)[0].replace(/[^\\d+]/g, '');\n  if (raw.startsWith('+') && !raw.startsWith('+234')) return raw;\n  const k = phoneKeys(v)[0];\n  return k ? '0' + k : raw;\n};\nconst emailKey = v => { const s = str(v).toLowerCase().replace(/\\s+/g, ''); return /@/.test(s) ? s : ''; };\nconst handleKey = v => {\n  let s = str(v).toLowerCase().replace(/^https?:\\/\\/(www\\.)?(instagram\\.com|twitter\\.com|x\\.com|facebook\\.com)\\//, '')\n                .replace(/[\\/?].*$/, '').replace(/^@/, '').replace(/\\s+/g, '');\n  return (isBlank(s) || s.length < 3) ? '' : s;\n};\nconst addrKey = v => { const s = str(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return s.length >= 12 ? s : ''; };\nconst TITLES = new Set(['mr','mrs','ms','miss','dr','chief','engr','barr','pastor','alhaji','alhaja','prof','sir','madam','mal','hon','arc','capt','rev','sen']);\nconst nameTokens = v => str(v).toLowerCase().replace(/[^a-z\\s]/g, ' ').split(/\\s+/).filter(t => t.length >= 3 && !TITLES.has(t));\nconst nameKey = v => nameTokens(v).join(' ');\nconst invKey = v => { const t = str(v); if (!t) return ''; const m = t.match(/(\\d+)\\D*$/); return m ? 'I' + parseInt(m[1], 10) : t.toLowerCase().replace(/[^a-z0-9]/g, ''); };\n\nconst uidNum = u => { const m = String(u || '').match(/^LS(\\d+)$/i); return m ? parseInt(m[1], 10) : Infinity; };\nconst clusterUidOf = list => {\n  const counts = new Map();\n  for (const row of list) if (row.uid) counts.set(row.uid, (counts.get(row.uid) || 0) + 1);\n  if (!counts.size) return '';\n  return [...counts.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))[0][0];\n};\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  if (y >= 3000 && y < 4000) y -= 1000;\n  return Date.UTC(y, m - 1, d);\n};\nconst pad = n => String(n).padStart(2, '0');\nconst fmt = ts => { const dt = new Date(ts); return pad(dt.getUTCDate()) + '/' + pad(dt.getUTCMonth() + 1) + '/' + dt.getUTCFullYear(); };\n\nconst normService = v => {\n  const s = str(v).toLowerCase();\n  const milan = /mil+[ai]+n/.test(s), monaco = /monaco/.test(s);\n  return milan && monaco ? 'Monaco & Milan' : milan ? 'Milan' : monaco ? 'Monaco' : '';\n};\nconst levelOf = r => {\n  const lv = str(get(r, 'SERVICE LEVEL')).toLowerCase();\n  const ds = str(get(r, 'ITEM DESCRIPTION & TREATMENT REQUIRED')).toLowerCase();\n  if (/express/.test(lv) || /express/.test(ds)) return 'Express';\n  if (/standard/.test(lv)) return 'Standard';\n  return '';\n};\nconst isRecStatus = st => /(received|cleared|\\bpaid\\b)/i.test(st) && !/\\b(not|no|yet|pending|unpaid|unconfirmed|unverified|awaiting|waiting|verify|verification)\\b/i.test(st);\nconst genderOf = v => {\n  const s = str(v);\n  if (/^m(ale)?$/i.test(s) || /^man$/i.test(s)) return 'Male';\n  if (/^f(emale)?$/i.test(s) || /^(woman|lady)$/i.test(s)) return 'Female';\n  if (/business|organi[sz]ation|company/i.test(s)) return 'Business';\n  return '';\n};\nconst genderFromName = nm => {\n  const s = str(nm);\n  if (/\\b(ltd|limited|plc|llc|inc|enterprises?|ventures?|company)\\b\\.?/i.test(s)) return 'Business';\n  if (/^(mr|mister|sir|alhaji|master)\\b/i.test(s)) return 'Male';\n  if (/^(mrs|miss|ms|madam|alhaja)\\b/i.test(s)) return 'Female';\n  return '';\n};\nconst sourceOf = raw => {\n  const t = str(raw).replace(/\\s+/g, ' ').trim();\n  if (isBlank(t)) return '';\n  if (/refer|recommend|introduc|told (me|us)|word of mouth|friend|sister|brother|mother|\\bmum\\b|\\bdad\\b|father|cousin|colleague|aunt|uncle|wife|husband|boss|neighbo|family|relative|staff/i.test(t)) return 'Referral';\n  if (/\\binst\\w*|\\big\\b/i.test(t)) return 'Instagram';\n  return properText(t);\n};\n\nfunction subsetSum(items, target) {\n  if (target <= 0 || !items.length) return null;\n  const list = items.slice(0, 22);\n  let guard = 0, found = null;\n  const walk = (i, left, picked) => {\n    if (found || guard++ > 200000) return;\n    if (Math.abs(left) < 0.005) { found = picked.slice(); return; }\n    if (i >= list.length || left < 0) return;\n    picked.push(list[i]); walk(i + 1, left - list[i].sa, picked); picked.pop();\n    walk(i + 1, left, picked);\n  };\n  walk(0, target, []);\n  return found;\n}\n\nfunction lev(a, b) {\n  if (a === b) return 0;\n  const m = a.length, n = b.length;\n  if (Math.abs(m - n) > 1) return 99;\n  let prev = Array.from({ length: n + 1 }, (_, i) => i);\n  for (let i = 1; i <= m; i++) {\n    const cur = [i];\n    for (let j = 1; j <= n; j++) {\n      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n    }\n    prev = cur;\n  }\n  return prev[n];\n}\n\nfunction judgeInvoice(rs) {\n  const dated = rs.filter(r => r.ts !== null);\n  const created = dated.length ? Math.min(...dated.map(r => r.ts)) : null;\n  const rec = rs.filter(r => r.isRec);\n  const withSa = rs.filter(r => r.sa > 0);\n  const descOf = r => str(get(r.r, 'ITEM DESCRIPTION & TREATMENT REQUIRED')).toLowerCase().replace(/\\s+/g, ' ').trim();\n\n  for (const r of rs) {\n    r._effPaid = r.paid;\n    r._selfPaid = false;\n    if (r.isRec && r.paid <= 1 && r.sa > 0) { r._effPaid = r.sa; r._selfPaid = true; }\n  }\n  const totalPaid = round2(sum(rs, r => r._effPaid || 0));\n  const disc = round2(sum(rs, r => r.disc));\n  let pool = round2(totalPaid + disc);\n\n  const isPaymentOnly = r => {\n    const d = descOf(r);\n    if (/balance payment/i.test(d)) return true;\n    if (/^returned item/i.test(d) && r.sa <= 0) return true;\n    if (!r.isRec) return false;\n    if (r.sa <= 0) return true;\n    if (round2(r.sa) === round2(r.paid)) {\n      const others = withSa.filter(x => x !== r);\n      if (others.length) {\n        if (others.some(x => round2(x.sa) === round2(r.sa))) return true;\n        if (subsetSum(others, round2(r.sa))) return true;\n        if (d && d.length > 8 && others.some(x => descOf(x) === d)) return true;\n      }\n      if (rec.length > 1) return true;\n    }\n    return false;\n  };\n\n  let remaining = withSa.filter(r => !isPaymentOnly(r))\n    .slice()\n    .sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || ((a.rn ?? 0) - (b.rn ?? 0)));\n\n  for (const r of rs) r._unpaid = 0;\n  const totalSa = round2(sum(remaining, r => r.sa));\n  const anyPaid = totalPaid > 0 || rec.length > 0;\n  let fully = false;\n\n  if (!remaining.length) {\n    fully = true;\n  } else if (rec.length > 0 && totalPaid === 0) {\n    fully = true;\n  } else if (!anyPaid) {\n    for (const r of remaining) r._unpaid = r.sa;\n  } else if (pool >= totalSa) {\n    fully = true;\n  } else {\n    const payRows = rs.filter(r => (r._effPaid || 0) > 0)\n      .slice()\n      .sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || ((a.rn ?? 0) - (b.rn ?? 0)));\n    for (const pr of payRows) {\n      if (pr._selfPaid) continue;\n      const amt = round2(pr._effPaid + (pr.disc || 0));\n      if (amt <= 0 || !remaining.length) continue;\n      const candidates = remaining.filter(r => r !== pr);\n      const sub = subsetSum(candidates, amt);\n      if (sub && sub.length) {\n        const set = new Set(sub);\n        remaining = remaining.filter(r => !set.has(r));\n        pool = round2(pool - amt);\n      }\n    }\n    let left = pool;\n    for (const r of remaining) {\n      if (left <= 0) { r._unpaid = r.sa; }\n      else if (left >= r.sa) { left = round2(left - r.sa); }\n      else { r._unpaid = round2(r.sa - left); left = 0; }\n    }\n  }\n\n  const unpaidRows = fully ? [] : remaining.filter(r => r._unpaid > 0);\n  const unpaidSet = new Set(unpaidRows);\n  const paidRows = rs.filter(r => !unpaidSet.has(r));\n\n  let payDate = created;\n  if (anyPaid) { const rr = rec.filter(r => r.ts !== null); if (rr.length) payDate = Math.max(...rr.map(r => r.ts)); }\n  return { created, payDate, fully, anyPaid, paid: totalPaid, paidRows, unpaidRows, rs };\n}\n\nconst nowLagos = new Date(Date.now() + 3600000);\nconst TODAY = Date.UTC(nowLagos.getUTCFullYear(), nowLagos.getUTCMonth(), nowLagos.getUTCDate());\n\n// ================= 1. READ =================\nconst txItems = $('Get row(s) in sheet').all();\nconst ovItems = $('Get CUSTOMER OVERVIEW rows').all();\nconst dmItems = $input.all();\n\nconst rows = [];\nfor (const it of txItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const name = properText(get(r, 'NAME'));\n  if (!(name || str(get(r, 'PHONE NUMBER')) || str(get(r, 'EMAIL ADDRESS')) || str(get(r, 'TOTAL AMOUNT PAID')) || str(get(r, 'UID')) || str(get(r, 'INVOICE ID')) || str(get(r, 'SERVICE AMOUNT')))) continue;\n  const status = str(get(r, 'PAYMENT STATUS'));\n  rows.push({\n    r, rn: it.json.row_number, ts: parseDate(get(r, 'DATE')), name,\n    uid: str(get(r, 'UID')),\n    invRaw: str(get(r, 'INVOICE ID')), inv: invKey(get(r, 'INVOICE ID')),\n    phones: phoneKeys(get(r, 'PHONE NUMBER')), email: emailKey(get(r, 'EMAIL ADDRESS')),\n    handle: handleKey(get(r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')), addr: addrKey(get(r, 'HOME ADDRESS')),\n    tokens: nameTokens(name), nkey: nameKey(name),\n    sa: money(get(r, 'SERVICE AMOUNT')), disc: money(get(r, 'DISCOUNT AMOUNT')), paid: money(get(r, 'TOTAL AMOUNT PAID')),\n    status, isRec: isRecStatus(status),\n  });\n}\n\n// ================= 2. GROUP ROWS INTO CLIENTS =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\nconst strong = row => [...row.phones.map(p => 'p:' + p), row.email && 'e:' + row.email, row.handle && 'h:' + row.handle].filter(Boolean);\n\n// 2a. primary: same UID\nconst uidIndex = new Map();\nrows.forEach((row, i) => {\n  if (!row.uid) return;\n  if (uidIndex.has(row.uid)) union(i, uidIndex.get(row.uid));\n  else uidIndex.set(row.uid, i);\n});\n\n// 2a-2. ensure same phone / email always same client\n{\n  const seenPh = new Map();\n  rows.forEach((row, i) => {\n    for (const p of row.phones) {\n      if (seenPh.has(p)) union(i, seenPh.get(p));\n      else seenPh.set(p, i);\n    }\n  });\n  const seenEm = new Map();\n  rows.forEach((row, i) => {\n    if (!row.email) return;\n    if (seenEm.has(row.email)) union(i, seenEm.get(row.email));\n    else seenEm.set(row.email, i);\n  });\n}\n\n// 2b. same invoice (one invoice = one client) — blank INVOICE ID never grouped by invoice\n{\n  const byInvoice = new Map();\n  rows.forEach((row, i) => {\n    if (!row.inv) return;\n    const list = byInvoice.get(row.inv) || [];\n    for (const j of list) union(i, j);\n    list.push(i); byInvoice.set(row.inv, list);\n  });\n}\n\n// 2c. fallback for rows missing UID\nconst uidByKey = new Map();\nrows.forEach((row, i) => {\n  if (!row.uid) return;\n  for (const k of strong(row)) if (!uidByKey.has(k)) uidByKey.set(k, row.uid);\n});\nrows.forEach((row, i) => {\n  if (row.uid) return;\n  for (const k of strong(row)) {\n    const targetUid = uidByKey.get(k);\n    if (targetUid && uidIndex.has(targetUid)) { union(i, uidIndex.get(targetUid)); break; }\n  }\n});\nconst seenNoUid = new Map();\nrows.forEach((row, i) => {\n  if (row.uid) return;\n  for (const k of strong(row)) {\n    if (seenNoUid.has(k)) union(i, seenNoUid.get(k));\n    else seenNoUid.set(k, i);\n  }\n});\n\nconst clusters = new Map();\nrows.forEach((row, i) => { const k = find(i); (clusters.get(k) || clusters.set(k, []).get(k)).push(row); });\n\nlet selected = [...clusters.values()];\n\n// Sort customers by UID number LS01, LS02... (2017 first)\nselected.sort((a, b) => {\n  const na = uidNum(clusterUidOf(a));\n  const nb = uidNum(clusterUidOf(b));\n  if (na !== nb) return na - nb;\n  return Math.min(...a.map(r => r.rn || 0)) - Math.min(...b.map(r => r.rn || 0));\n});\n\n// ================= 3. EXISTING SHEETS =================\nconst existing = [];\nfor (const it of ovItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['NAME']) && !str(r['PHONE NUMBER']) && !str(r['EMAIL ADDRESS']) && !str(r['UID'])) continue;\n  existing.push({\n    rowNumber: it.json.row_number, no: parseFloat(str(r['NO'])), raw: r,\n    uid: str(r['UID']),\n    phones: phoneKeys(r['PHONE NUMBER']), email: emailKey(r['EMAIL ADDRESS']), handle: handleKey(r['SOCIAL MEDIA HANDLE']),\n    addr: addrKey(r['HOME ADDRESS']), nkey: nameKey(r['NAME']), tokens: nameTokens(r['NAME']),\n    exactName: str(r['NAME']).toLowerCase().replace(/\\s+/g, ' ').trim(),\n  });\n}\n\n// CUSTOMER OVERVIEW matching: Phone, Email, UID recheck, Name (with conflict checks + 1-digit phone typo), Address+token\nconst findExisting = c => {\n  const k = c.keys;\n  const kPhones = k.phones || new Set();\n  const kEmails = k.emails || new Set();\n  const kUid = k.uid || '';\n\n  // 1. Phone exact\n  if (kPhones.size) {\n    for (const e of existing) if (e.phones.some(p => kPhones.has(p))) return e;\n  }\n  // 2. Email exact\n  if (kEmails.size) {\n    for (const e of existing) if (e.email && kEmails.has(e.email)) return e;\n  }\n  // 3. UID exact recheck\n  if (kUid) {\n    for (const e of existing) if (e.uid && e.uid === kUid) return e;\n  }\n  // 4. Name-based match (respecting UID clustering rules)\n  if (k.exactName) {\n    for (const e of existing) {\n      if (e.exactName !== k.exactName) continue;\n      const ePhones = e.phones || [];\n      const eEmail = e.email || '';\n      const eHasContact = ePhones.length > 0 || !!eEmail;\n      const kHasContact = kPhones.size > 0 || kEmails.size > 0;\n      if (eHasContact !== kHasContact) continue;\n      if (!kHasContact) return e;\n      if (kPhones.size && ePhones.length) {\n        let phoneOk = ePhones.some(p => kPhones.has(p));\n        if (!phoneOk) {\n          outer: for (const p1 of kPhones) {\n            for (const p2 of ePhones) {\n              if (lev(p1, p2) === 1) { phoneOk = true; break outer; }\n            }\n          }\n        }\n        if (phoneOk && (!kEmails.size || !eEmail || kEmails.has(eEmail))) return e;\n      }\n      if (kEmails.size && eEmail && kEmails.has(eEmail)) return e;\n    }\n    if (k.nkey && k.nkey.split(' ').length >= 2) {\n      for (const e of existing) {\n        if (e.nkey !== k.nkey) continue;\n        const eHasContact = (e.phones && e.phones.length > 0) || !!e.email;\n        const kHasContact = kPhones.size > 0 || kEmails.size > 0;\n        if (eHasContact || kHasContact) continue;\n        return e;\n      }\n    }\n  }\n  // 5. Address + shared name token\n  if (k.addrs && k.addrs.size && k.tokens && k.tokens.size) {\n    for (const e of existing) {\n      if (e.addr && k.addrs.has(e.addr) && e.tokens && e.tokens.some(t => k.tokens.has(t))) return e;\n    }\n  }\n  return null;\n};\n\nconst ovHeaders = new Map();\nfor (const it of ovItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') ovHeaders.set(nk(k), k);\nconst dmHeaders = new Map();\nfor (const it of dmItems) for (const k of Object.keys(it.json)) if (k !== 'row_number') dmHeaders.set(nk(k), k);\n\n// Preserve manual DEMURRAGE fields (AMOUNT CHARGED, FEEDBACKS) — key checks Name + Invoice + UID/Phone + Date\nconst dmManualByKey = new Map();\nfor (const it of dmItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  if (!str(r['INVOICE ID']) && !str(r['NAME']) && !str(r['UID'])) continue;\n  const dt = parseDate(str(r['DATE']));\n  const dateStr = dt ? fmt(dt) : str(r['DATE']);\n  const invStr = invKey(r['INVOICE ID']);\n  const nameStr = nameKey(r['NAME']) || str(r['NAME']).toLowerCase().trim();\n  const uidStr = str(r['UID']);\n  const phStr = phoneKeys(r['PHONE NUMBER'])[0] || '';\n  const key = [dateStr, invStr, nameStr, uidStr || phStr].join('|');\n  const list = dmManualByKey.get(key) || [];\n  list.push({\n    'AMOUNT CHARGED': str(r['AMOUNT CHARGED']),\n    'FEEDBACKS': str(r['FEEDBACKS']),\n  });\n  dmManualByKey.set(key, list);\n}\nconst dmUsed = new Map();\n\nconst only = (obj, headers, columns) => {\n  const res = {};\n  for (const [col, val] of Object.entries(obj)) {\n    if (col === 'row_number' || col.startsWith('_')) { res[col] = val; continue; }\n    const h = headers.get(col) || (!headers.size && columns.includes(col) ? col : null);\n    if (h) res[h] = val;\n  }\n  return res;\n};\nconst onlyDem = obj => {\n  const res = {};\n  for (const [col, val] of Object.entries(obj)) {\n    if (col === 'row_number' || col.startsWith('_')) { res[col] = val; continue; }\n    if (!DEMURRAGE_COLUMNS.includes(col)) continue;\n    const h = dmHeaders.get(col);\n    if (h) { res[h] = val; continue; }\n    for (const k of [col, col + ' ', ' ' + col, ' ' + col + ' ', col + '\\u00a0', '\\u00a0' + col]) res[k] = val;\n  }\n  return res;\n};\n\n// ================= 4. WORK OUT EACH CLIENT =================\nconst customers = [];\nconst demurrageOut = [];\nfor (const list of selected) {\n  list.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity));\n\n  const uid = clusterUidOf(list);\n\n  const newest = [...list].reverse();\n  const latest = fn => { for (const row of newest) { const v = fn(row); if (v) return v; } return ''; };\n  const nameCounts = new Map();\n  for (const row of list) {\n    if (!row.name) continue;\n    const k = row.nkey || row.name.toLowerCase();\n    const c = nameCounts.get(k) || { n: 0, name: row.name, ts: -1 };\n    c.n++; if ((row.ts ?? 0) >= c.ts) { c.ts = row.ts ?? 0; c.name = row.name; }\n    nameCounts.set(k, c);\n  }\n  const pickedName = [...nameCounts.values()].sort((a, b) => b.n - a.n || b.ts - a.ts)[0]?.name || '';\n\n  // Blank INVOICE ID: each row separate, INVOICE ID stays blank in output\n  const invMap = new Map();\n  for (const row of list) {\n    const k = row.inv ? row.inv : ('ROW:' + (row.rn ?? Math.random()));\n    (invMap.get(k) || invMap.set(k, []).get(k)).push(row);\n  }\n\n  const touches = [];\n  const dem = [];\n  let lastNewPay = null;\n  for (const [, rs] of invMap) {\n    const j = judgeInvoice(rs);\n    if (j.created === null) continue;\n    const isOld = j.created < DEMURRAGE_FROM;\n    // 2017-2024 records ALWAYS go to CUSTOMER OVERVIEW (as touches)\n    if (j.anyPaid || isOld) {\n      touches.push({ ts: j.payDate ?? j.created, paid: j.anyPaid ? j.paid : 0, rows: j.anyPaid ? j.paidRows : rs });\n      const recRows = rs.filter(r => r.isRec && r.ts !== null).sort((a, b) => a.ts - b.ts);\n      if (recRows.length) {\n        const lr = recRows[recRows.length - 1], age = Math.round((TODAY - lr.ts) / 86400000);\n        if (age >= 0 && age <= NEW_PAYMENT_DAYS && (!lastNewPay || lr.ts > lastNewPay.ts)) lastNewPay = { ts: lr.ts, status: lr.status };\n      }\n    }\n    // DEMURRAGE only from 2025 onward\n    if (j.unpaidRows.length && !isOld) {\n      const count = Math.round((TODAY - j.created) / 86400000) - FREE_DAYS;\n      if (count >= 1) dem.push({ rows: j.unpaidRows.slice().sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || ((a.rn ?? 0) - (b.rn ?? 0))), count, amount: count * FEE_PER_DAY });\n    }\n  }\n\n  // ---- demurrage rows ----\n  const clientGender = latest(r => genderOf(get(r.r, 'GENDER'))) || genderFromName(pickedName);\n  const clientAddress = latest(row => properText(get(row.r, 'HOME ADDRESS')));\n  const clientArea = detectArea(clientAddress);\n  for (const d of dem) {\n    d.rows.forEach((row, idx) => {\n      const first = idx === 0 || COUNT_ON_EVERY_ROW;\n      const rowDate = row.ts !== null ? fmt(row.ts) : str(get(row.r, 'DATE'));\n      const rowNameKey = row.nkey || row.name.toLowerCase().trim();\n      const rowUid = uid || row.uid || '';\n      const key = [rowDate, row.inv, rowNameKey, rowUid || row.phones[0] || ''].join('|');\n      const nth = (dmUsed.get(key) || 0) + 1; dmUsed.set(key, nth);\n      const manual = (dmManualByKey.get(key) || [])[nth - 1] || {};\n      const gender = genderOf(get(row.r, 'GENDER')) || clientGender;\n      const rowAddress = properText(get(row.r, 'HOME ADDRESS'));\n      const rowArea = detectArea(rowAddress) || clientArea;\n      const obj = {\n        'DATE': rowDate,\n        'INVOICE ID': row.invRaw,\n        'UID': rowUid,\n        'NAME': row.name,\n        'PHONE NUMBER': phoneShow(get(row.r, 'PHONE NUMBER')) ? PHONE_TEXT_PREFIX + phoneShow(get(row.r, 'PHONE NUMBER')) : '',\n        'GENDER': gender,\n        'EMAIL ADDRESS': emailKey(get(row.r, 'EMAIL ADDRESS')),\n        'HOME ADDRESS': rowAddress,\n        'LOCATION': rowArea,\n        'SOCIAL MEDIA HANDLE': str(get(row.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')),\n        'SOCIALS': properText(get(row.r, 'SOCIALS')),\n        'DUE DAYS COUNT': first ? d.count : '',\n        'DUE AMOUNT': first ? d.amount : '',\n        'UNPAID AMOUNT': round2(row._unpaid || 0),\n        'AMOUNT CHARGED': manual['AMOUNT CHARGED'] || '',\n        'FEEDBACKS': manual['FEEDBACKS'] || str(get(row.r, 'FEEDBACKS', 'REVIEWS')),\n      };\n      demurrageOut.push({\n        uidNum: uidNum(rowUid),\n        sortTs: row.ts ?? 0,\n        json: { ...onlyDem(obj), _kind: 'demurrage', _key: '', _name: row.name, _address: '', _askGender: !gender, _askPlace: false },\n      });\n    });\n  }\n\n  // ---- customer overview row ----\n  const n = touches.length;\n  if (n === 0 && dem.length > 0) continue;\n\n  const dates = n ? touches.map(t => t.ts).sort((a, b) => a - b) : [];\n  const days = n ? Math.max(0, Math.round((TODAY - dates[n - 1]) / 86400000)) : 0;\n  const total = n ? round2(sum(touches, t => t.paid)) : 0;\n  const type = n ? (TIERS.find(t => n >= t.min)?.name || '') : '';\n  const openItem = !!lastNewPay || list.some(r => {\n    const st = str(get(r.r, 'STATUS OF TASK')).toLowerCase();\n    return OPEN_STATUSES.includes(st) && isBlank(str(get(r.r, 'PICKUP DATE'))) && !/(picked|collected|delivered)/i.test(str(get(r.r, 'PICK-UP STATUS')));\n  });\n  const status = n === 0\n    ? (openItem ? 'Active Customer' : 'Inactive Customer')\n    : (openItem || days <= ACTIVE_DAYS ? 'Active Customer' : days <= INCONSISTENT_DAYS ? 'Inconsistent Customer' : 'Inactive Customer');\n\n  const cSvc = new Map(), cCat = new Map(), cLvl = new Map();\n  for (const t of touches) for (const row of t.rows) {\n    const sv = normService(get(row.r, 'SERVICES', 'SERVICE CATAGORY', 'SERVICE CATEGORY'));\n    if (sv) cSvc.set(sv, (cSvc.get(sv) || 0) + 1);\n    for (const [col, label] of BOXES) {\n      if (EXCLUDE_FROM_FREQUENT.includes(col) || !truthy(row.r[col])) continue;\n      cCat.set(label, (cCat.get(label) || 0) + 1);\n    }\n    const lv = levelOf(row.r);\n    if (lv) cLvl.set(lv, (cLvl.get(lv) || 0) + 1);\n  }\n  const top = m => { if (!m.size) return ''; const mx = Math.max(...m.values()); return [...m.entries()].filter(([, c]) => c === mx).map(([k]) => k).sort().join(', '); };\n  const frequent = [top(cSvc), top(cCat), top(cLvl)].filter(Boolean).join(' - ');\n\n  const outRow = newest.find(row => !isBlank(str(row.r['OUTSTANDING AMOUNT'])) && money(row.r['OUTSTANDING AMOUNT']) > 0);\n  const outstanding = outRow ? round2(money(outRow.r['OUTSTANDING AMOUNT'])) : '';\n\n  const address = clientAddress;\n  const area = clientArea;\n  const heard = sourceOf(latest(row => { const v = str(get(row.r, 'HOW DID YOU HEAR ABOUT US')); return isBlank(v) ? '' : v; }));\n  const name = pickedName;\n  const txGender = latest(r => genderOf(get(r.r, 'GENDER')));\n  const gender = txGender || genderFromName(name);\n\n  const c = {\n    keys: {\n      uid,\n      phones: new Set(list.flatMap(r => r.phones)),\n      emails: new Set(list.map(r => r.email).filter(Boolean)),\n      handles: new Set(list.map(r => r.handle).filter(Boolean)),\n      names: new Set(list.map(r => r.nkey).filter(k => k.split(' ').length >= 2)),\n      addrs: new Set(list.map(r => r.addr).filter(Boolean)),\n      tokens: new Set(list.flatMap(r => r.tokens)),\n      exactName: String(pickedName || '').toLowerCase().replace(/\\s+/g, ' ').trim(),\n      nkey: nameKey(pickedName),\n    },\n  };\n  const json = {\n    'UID': uid,\n    'NAME': name,\n    'PHONE NUMBER': latest(r => phoneShow(get(r.r, 'PHONE NUMBER'))),\n    'EMAIL ADDRESS': latest(r => emailKey(get(r.r, 'EMAIL ADDRESS'))),\n    'HOME ADDRESS': address,\n    'LOCATION': area,\n    'SOCIAL MEDIA HANDLE': latest(r => { const v = str(get(r.r, 'SOCIAL MEDIA HANDLE', 'INSTAGRAM HANDLE')); return isBlank(v) ? '' : v; }),\n    'HOW THEY HEARD ABOUT US': heard,\n    'FIRST TOUCH': n ? fmt(dates[0]) : '',\n    'SECOND TOUCH': n >= 2 ? fmt(dates[1]) : '',\n    'LAST TOUCH': n ? fmt(dates[n - 1]) : '',\n    'TOTAL TOUCHES': n,\n    'DAYS SINCE LAST TOUCH': n ? days : '',\n    'TOTAL AMOUNT SPENT': total,\n    'OUTSTANDING BALANCE': outstanding,\n    'AVERAGE SPEND PER TOUCH': n ? round2(total / n) : 0,\n    'CUSTOMER TYPE': type,\n    'CUSTOMER STATUS': status,\n    'FREQUENT SERVICES': frequent,\n    'LATEST PAYMENT STATUS': lastNewPay ? properText(lastNewPay.status) : '',\n  };\n  if (gender) json['GENDER'] = gender;\n  if (json['PHONE NUMBER']) json['PHONE NUMBER'] = PHONE_TEXT_PREFIX + json['PHONE NUMBER'];\n\n  const e = findExisting(c);\n  let item, askGender, askPlace;\n  if (e) {\n    const upd = { row_number: e.rowNumber };\n    const coAddr = str(e.raw['HOME ADDRESS']);\n    const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');\n    const sameAddr = !address || !coAddr || norm(address).startsWith(norm(coAddr)) || norm(coAddr).startsWith(norm(address));\n    for (const [col, val] of Object.entries(json)) {\n      if (col === 'NO') continue;\n      if (col === 'UID') { if (val !== '') upd[col] = val; continue; }\n      if (col === 'HOME ADDRESS') { if (val !== '' && (!coAddr || !sameAddr)) upd[col] = val; continue; }\n      if (col === 'LOCATION') { if (area) upd[col] = area; else if (!sameAddr) upd[col] = ''; continue; }\n      if (col === 'GENDER') { if (val !== '' && (txGender || !str(e.raw['GENDER']))) upd[col] = val; continue; }\n      if (OVERWRITE_FROM_TX.includes(col)) { if (val !== '') upd[col] = val; continue; }\n      upd[col] = val;\n    }\n    if (!Number.isFinite(e.no) && !str(e.raw['NO'])) upd['NO'] = e.rowNumber - 1;\n    const locNow = area || (sameAddr ? str(e.raw['LOCATION']) : '');\n    const addrNow = upd['HOME ADDRESS'] !== undefined ? upd['HOME ADDRESS'] : coAddr;\n    askGender = !(upd['GENDER'] || str(e.raw['GENDER']));\n    askPlace = !locNow && !!addrNow;\n    if (askPlace && !('HOME ADDRESS' in upd)) upd['HOME ADDRESS'] = addrNow;\n    item = { obj: upd, address: addrNow, e };\n  } else {\n    askGender = !gender;\n    askPlace = !area && !!address;\n    item = { obj: { NO: null, ...json }, address, e: null };\n  }\n  const sig = uid || ([...c.keys.phones].sort()[0] || [...c.keys.emails].sort()[0] || name.toLowerCase());\n  const firstTs = n ? dates[0] : (list.find(r => r.ts !== null)?.ts ?? 0);\n  customers.push({\n    uidNum: uidNum(uid),\n    sortTs: firstTs, e: item.e, sig,\n    json: { ...item.obj, _kind: 'customer', _key: '', _name: name, _address: item.address, _askGender: askGender, _askPlace: askPlace },\n  });\n}\n\nconst custDedup = new Map();\nfor (const c of customers) {\n  const cur = custDedup.get(c.sig);\n  if (!cur || (!cur.e && c.e)) custDedup.set(c.sig, c);\n}\nconst customersOut = [...custDedup.values()];\n\n// ================= 5. OUTPUT =================\nconst cmpUid = (a, b) => (a.uidNum ?? Infinity) - (b.uidNum ?? Infinity);\ncustomersOut.sort((a, b) => cmpUid(a, b) || a.sortTs - b.sortTs || String(a.json.NAME).localeCompare(String(b.json.NAME)));\nconst nums = existing.map(e => e.no).filter(v => !isNaN(v));\nlet nextNo = (nums.length ? Math.max(...nums, existing.length) : existing.length) + 1;\nconst usedRows = new Set();\nconst newKeys = new Set();\nconst out = [];\nfor (const c of customersOut) {\n  if (c.e) {\n    if (usedRows.has(c.e.rowNumber)) continue;\n    usedRows.add(c.e.rowNumber);\n  } else {\n    const uidV = String(c.json['UID'] || '').trim().toUpperCase();\n    const phV = String(c.json['PHONE NUMBER'] || '').replace(/\\D/g, '').slice(-10);\n    const emV = String(c.json['EMAIL ADDRESS'] || '').toLowerCase().trim();\n    const nmV = String(c.json['NAME'] || '').toLowerCase().replace(/\\s+/g, ' ').trim();\n    const dedupKey = uidV || phV || emV || nmV;\n    if (dedupKey && newKeys.has(dedupKey)) continue;\n    if (dedupKey) newKeys.add(dedupKey);\n    c.json.NO = nextNo++;\n  }\n  out.push({ json: only(c.json, ovHeaders, OVERVIEW_COLUMNS) });\n}\ndemurrageOut.sort((a, b) => cmpUid(a, b) || a.sortTs - b.sortTs);\nfor (const d of demurrageOut) out.push({ json: d.json });\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        544
+      ],
+      "id": "38d25ffc-12b6-4443-a5d8-94b9d9730a27",
+      "name": "Work out invoices, clients and demurrage"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One question to the AI (OpenRouter) per person: GENDER and/or the city for the address, only where the cell is still blank.\nconst SRC = 'Work out invoices, clients and demurrage';\nconst MAX_LOOKUPS = 150;     // AI questions per run (keeps each scheduled run short)\nconst RECHECK_DAYS = 30;     // a person the AI has already answered is not asked again for this many days\nconst asked = (($getWorkflowStaticData('global').asked) = $getWorkflowStaticData('global').asked || {});\nconst nowMs = Date.now();\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\n\nconst map = new Map();\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (!j._askGender && !j._askPlace) continue;\n  if (!String(j._name || '').trim()) continue;\n  const key = keyOf(j);\n  const cur = map.get(key) || { key, name: String(j._name).trim(), address: j._askPlace ? String(j._address || '').trim() : '', askGender: false, askPlace: false };\n  cur.askGender = cur.askGender || !!j._askGender;\n  cur.askPlace = cur.askPlace || !!j._askPlace;\n  map.set(key, cur);\n}\n\nconst out = [];\nfor (const L of [...map.values()].filter(x => !(asked[x.key] && nowMs - asked[x.key] < RECHECK_DAYS * 86400000)).slice(0, MAX_LOOKUPS)) {\n  const tasks = [];\n  if (L.askGender) tasks.push(\n    '1. GENDER of the client \"' + L.name + '\". Look at the name and use your knowledge of the origin and meaning of names (Igbo, Yoruba, Hausa, Edo, English and others), and the web search results provided with this message. ' +\n    'Answer \"Male\" or \"Female\" for a person, or \"Business\" if the name is an organisation, company or shop. ' +\n    'You must not guess: if the name is unisex, unfamiliar or not 100% clear, leave gender as an empty string and set gender_sure to false.');\n  if (L.askPlace) tasks.push(\n    '2. LOCATION. The address recorded is \"' + L.address + '\". Use the web search results provided with this message to find where this place or address is. ' +\n    'If the search results confirm it is in a city in Nigeria, give the city only in \"location\" (for example Abuja or Lagos) and set place_sure to true. ' +\n    'If it cannot be 100% confirmed by the search results, leave location as an empty string and set place_sure to false. Never guess.');\n  const prompt =\n    'You are checking client records for a leather care business in Nigeria. Do only the task(s) below.\\n' + tasks.join('\\n') + '\\n' +\n    'Reply with ONLY one JSON object, no other text and no markdown, exactly in this shape: ' +\n    '{\"gender\":\"\",\"gender_sure\":false,\"location\":\"\",\"place_sure\":false}. Leave the parts you were not asked about empty.';\n  out.push({ json: { _lookup: true, key: L.key, name: L.name, address: L.address, askGender: L.askGender, askPlace: L.askPlace, prompt } });\n}\nif (!out.length) out.push({ json: { _lookup: false } });\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        544
+      ],
+      "id": "1267eabb-0366-4a99-a1a3-2133487733f0",
+      "name": "List people for lookup"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "65ace81b-2410-43e7-97b0-2fb0ea98be71",
+              "leftValue": "={{ $json._lookup }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1552,
+        544
+      ],
+      "id": "18cdc26a-79fb-4da4-86a8-930dd8cb0ef9",
+      "name": "Anyone to look up?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'google/gemma-4-31b-it:free', messages: [{ role: 'user', content: $json.prompt }], plugins: [{ id: 'web', engine: 'firecrawl', max_results: 3 }], temperature: 0 }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 4000
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        592,
+        0
+      ],
+      "id": "7e3e0798-838f-4cdc-bef2-501318a88a77",
+      "name": "Ask AI (OpenRouter Gemma)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZErCHk4hYiICVbun",
+          "name": "Header Auth account 2"
+        }
+      },
+      "disabled": true,
+      "onError": "continueRegularOutput",
+      "notes": "Header Auth credential: Name = Authorization, Value = Bearer <your OpenRouter API key>. In OpenRouter > Settings > Plugins choose Firecrawl as the web search engine (free starter credits). If OpenRouter rejects \"engine\": \"firecrawl\", delete that part. Model can be changed inside the body."
+    },
+    {
+      "parameters": {
+        "jsCode": "const SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\nconst str = v => (v === null || v === undefined) ? '' : String(v).trim();\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) && (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\n// answers from the AI, matched to the questions by position (\"List people for lookup\" -> \"Ask AI (OpenRouter Gemma)\" keep the same order)\nconst lookups = $('List people for lookup').all().map(i => i.json);\nconst inItems = $input.all();\nconst answers = new Map();\nif (!(inItems.length === 1 && inItems[0].json && inItems[0].json._lookup === false)) {\n  inItems.forEach((it, idx) => {\n    const L = lookups[idx];\n    if (!L || !L._lookup) return;\n    let a = null;\n    try {\n      const msg = it.json?.text ?? it.json?.output ?? it.json?.response ?? it.json?.choices?.[0]?.message?.content;   // Basic LLM Chain answers in \"text\"\n      const text = typeof msg === 'string' ? msg\n        : Array.isArray(msg) ? msg.map(p => (typeof p === 'string' ? p : p?.text) || '').join('')\n        : (it.json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\n      const m = text.match(/\\{[\\s\\S]*\\}/);\n      a = m ? JSON.parse(m[0]) : null;\n    } catch (e) { a = null; }\n    if (!a) return;\n    { const sd = $getWorkflowStaticData('global'); sd.asked = sd.asked || {}; sd.asked[L.key] = Date.now(); }\n    const res = { gender: '', location: '' };\n    if (L.askGender && a.gender_sure === true && ['Male', 'Female', 'Business'].includes(str(a.gender))) res.gender = str(a.gender);   // only when the AI is sure\n    if (L.askPlace && a.place_sure === true && /^[A-Za-z][A-Za-z .\\-]{1,39}$/.test(str(a.location))) res.location = properText(a.location);\n    answers.set(L.key, res);\n  });\n}\nconst clean = j => Object.fromEntries(Object.entries(j).filter(([k]) => !k.startsWith('_')));\n\nconst out = [];\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (j._kind !== 'customer') continue;\n  const row = { ...j };\n  const a = answers.get(keyOf(j));\n  if (a) {\n    if (j._askGender && a.gender) row['GENDER'] = a.gender;\n    if (j._askPlace && a.location) {\n      row['LOCATION'] = a.location;\n      // the address is completed with the city only when it is being written (new row, or an empty address cell), the city is not already in it, and Google confirmed it\n      const addr = str(row['HOME ADDRESS']);\n      if ('HOME ADDRESS' in row && addr && !new RegExp('\\\\b' + a.location.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\\\b', 'i').test(addr)) row['HOME ADDRESS'] = addr.replace(/[,\\s]+$/, '') + ', ' + a.location;\n    }\n  }\n  out.push({ json: clean(row) });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        320
+      ],
+      "id": "bc05a1b5-b479-4f51-845f-f28e755799a0",
+      "name": "Finish client rows"
+    },
+    {
+      "parameters": {
+        "jsCode": "const SRC = 'Work out invoices, clients and demurrage';\nconst keyOf = j => String(j._name || '').toLowerCase().trim() + '|' + (j._askPlace ? String(j._address || '').toLowerCase().trim() : '');\nconst str = v => (v === null || v === undefined) ? '' : String(v).trim();\nconst TITLE_WORDS = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'mal', 'sir']);\nconst capWord = w => w.toLowerCase().replace(/(^|[\\-'’\\/(,&.])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());\nconst properText = s => {\n  const toks = str(s).replace(/\\s+/g, ' ').split(' ').filter(Boolean);\n  const mixed = toks.some(w => /[a-z]/.test(w));\n  return toks.map(w => {\n    const letters = w.replace(/[^A-Za-z]/g, '');\n    if (w.length >= 3 && /^([A-Za-z]\\.){1,4}[A-Za-z]?\\.?$/.test(w)) return w.toUpperCase();\n    if (letters && !/[a-z]/.test(w) && !TITLE_WORDS.has(letters.toLowerCase()) && (letters.length <= 2 || (letters.length === 3 && mixed))) return w;\n    return capWord(w);\n  }).join(' ');\n};\n\n// answers from the AI, matched to the questions by position (\"List people for lookup\" -> \"Ask AI (OpenRouter Gemma)\" keep the same order)\nconst lookups = $('List people for lookup').all().map(i => i.json);\nconst inItems = $input.all();\nconst answers = new Map();\nif (!(inItems.length === 1 && inItems[0].json && inItems[0].json._lookup === false)) {\n  inItems.forEach((it, idx) => {\n    const L = lookups[idx];\n    if (!L || !L._lookup) return;\n    let a = null;\n    try {\n      const msg = it.json?.text ?? it.json?.output ?? it.json?.response ?? it.json?.choices?.[0]?.message?.content;   // Basic LLM Chain answers in \"text\"\n      const text = typeof msg === 'string' ? msg\n        : Array.isArray(msg) ? msg.map(p => (typeof p === 'string' ? p : p?.text) || '').join('')\n        : (it.json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\n      const m = text.match(/\\{[\\s\\S]*\\}/);\n      a = m ? JSON.parse(m[0]) : null;\n    } catch (e) { a = null; }\n    if (!a) return;\n    const res = { gender: '', location: '' };\n    if (L.askGender && a.gender_sure === true && ['Male', 'Female', 'Business'].includes(str(a.gender))) res.gender = str(a.gender);   // only when the AI is sure\n    if (L.askPlace && a.place_sure === true && /^[A-Za-z][A-Za-z .\\-]{1,39}$/.test(str(a.location))) res.location = properText(a.location);\n    answers.set(L.key, res);\n  });\n}\nconst clean = j => Object.fromEntries(Object.entries(j).filter(([k]) => !k.startsWith('_')));\n\nconst out = [];\nfor (const it of $(SRC).all()) {\n  const j = it.json;\n  if (j._kind !== 'demurrage') continue;\n  const row = { ...j };\n  const a = answers.get(keyOf(j));\n  if (a && j._askGender && a.gender) for (const k of Object.keys(row)) if (k.trim() === 'GENDER') row[k] = a.gender;   // whichever spelling of the header the sheet has\n  out.push({ json: clean(row) });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        592
+      ],
+      "id": "18154ba9-6cc0-4961-8425-c47c6ee25ffe",
+      "name": "Finish demurrage rows"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2c402ac-6a56-49ce-9dce-ee4af93dbd03",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        544
+      ],
+      "id": "484a287d-804c-40f4-88f3-bfa8d74807d8",
+      "name": "Existing client?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CUSTOMERS OVERVIEW",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2672,
+        448
+      ],
+      "id": "26524c1b-edca-4b52-8500-739d2d9c7457",
+      "name": "Update existing client row",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CUSTOMERS OVERVIEW",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NO",
+              "displayName": "NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LOCATION",
+              "displayName": "LOCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PREFERRED CONTACT CHANNEL",
+              "displayName": "PREFERRED CONTACT CHANNEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOW THEY HEARD ABOUT US",
+              "displayName": "HOW THEY HEARD ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST TOUCH",
+              "displayName": "FIRST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SECOND TOUCH",
+              "displayName": "SECOND TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST TOUCH",
+              "displayName": "LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL TOUCHES",
+              "displayName": "TOTAL TOUCHES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DAYS SINCE LAST TOUCH",
+              "displayName": "DAYS SINCE LAST TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOTAL AMOUNT SPENT",
+              "displayName": "TOTAL AMOUNT SPENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OUTSTANDING BALANCE",
+              "displayName": "OUTSTANDING BALANCE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AVERAGE SPEND PER TOUCH",
+              "displayName": "AVERAGE SPEND PER TOUCH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER TYPE",
+              "displayName": "CUSTOMER TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CUSTOMER STATUS",
+              "displayName": "CUSTOMER STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FREQUENT SERVICES",
+              "displayName": "FREQUENT SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST DELIVERY STATUS",
+              "displayName": "LATEST DELIVERY STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST PAYMENT STATUS",
+              "displayName": "LATEST PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST WORK STATUS",
+              "displayName": "LATEST WORK STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATEST ONBOARDING STATUS",
+              "displayName": "LATEST ONBOARDING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FIRST PURCHASE FEEDBACK",
+              "displayName": "FIRST PURCHASE FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LATER FEEDBACK",
+              "displayName": "LATER FEEDBACK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2720,
+        672
+      ],
+      "id": "fe10f18f-b761-4b6e-b54f-ce3b0a626c3b",
+      "name": "Add new client row",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1283980481,
+          "mode": "list",
+          "cachedResultName": "DEMURRAGE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1283980481"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " PHONE NUMBER",
+              "displayName": " PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SOCIALS",
+              "displayName": "SOCIALS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE DAYS COUNT",
+              "displayName": "DUE DAYS COUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE AMOUNT",
+              "displayName": "DUE AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AMOUNT CHARGED",
+              "displayName": "AMOUNT CHARGED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FEEDBACKS",
+              "displayName": "FEEDBACKS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        896
+      ],
+      "id": "c16787d4-6b47-4c1c-87f1-b65440530c8d",
+      "name": "Add rows to DEMURRAGE",
+      "executeOnce": false,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= HELPERS =================\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().replace(/[,:;]+$/, '').toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst get = (r, ...names) => { for (const n of names) { if (r[n] !== undefined && str(r[n]) !== '') return r[n]; } return ''; };\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst emailKey = v => {\n  const s = str(v).toLowerCase().replace(/\\s+/g, '');\n  return /@/.test(s) ? s : '';\n};\nconst exactNameOf = v => str(v).toLowerCase().replace(/\\s+/g, ' ').trim();\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);   // dd/mm/yyyy\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  if (y >= 3000 && y < 4000) y -= 1000;\n  return Date.UTC(y, m - 1, d);\n};\n\nfunction lev(a, b) {\n  if (a === b) return 0;\n  const m = a.length, n = b.length;\n  if (Math.abs(m - n) > 1) return 99;\n  let prev = Array.from({ length: n + 1 }, (_, i) => i);\n  for (let i = 1; i <= m; i++) {\n    const cur = [i];\n    for (let j = 1; j <= n; j++) {\n      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n    }\n    prev = cur;\n  }\n  return prev[n];\n}\n\n// ================= 1. READ ALL TRANSACTIONS =================\nconst txItems = $('Get row(s) in sheet').all();\nconst rows = [];\n\nfor (const it of txItems) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const rn = it.json.row_number;\n  if (!rn) continue;\n\n  const rawName = str(get(r, 'NAME'));\n  const phones = phoneKeys(get(r, 'PHONE NUMBER'));\n  const email = emailKey(get(r, 'EMAIL ADDRESS'));\n  const sa = str(get(r, 'SERVICE AMOUNT'));\n  const paid = str(get(r, 'TOTAL AMOUNT PAID'));\n  const uid = str(get(r, 'UID'));\n  const inv = str(get(r, 'INVOICE ID'));\n\n  if (!rawName && !phones.length && !email && !sa && !paid && !uid && !inv) continue;\n\n  rows.push({\n    rn,\n    ts: parseDate(get(r, 'DATE')),\n    exactName: exactNameOf(rawName),\n    phones,\n    email,\n    existingUid: uid,\n  });\n}\nif (!rows.length) return [];\n\n// ================= 2. CLUSTER CLIENTS =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\n\n// 2a. same phone -> same client\nconst seenPhone = new Map();\nrows.forEach((row, i) => {\n  for (const p of row.phones) {\n    if (seenPhone.has(p)) union(i, seenPhone.get(p));\n    else seenPhone.set(p, i);\n  }\n});\n\n// 2b. same email -> same client\nconst seenEmail = new Map();\nrows.forEach((row, i) => {\n  if (!row.email) return;\n  if (seenEmail.has(row.email)) union(i, seenEmail.get(row.email));\n  else seenEmail.set(row.email, i);\n});\n\n// 2c. no phone & no email -> same exact name (case-insensitive)\nconst seenNameNoContact = new Map();\nrows.forEach((row, i) => {\n  const hasContact = row.phones.length > 0 || !!row.email;\n  if (hasContact || !row.exactName) return;\n  if (seenNameNoContact.has(row.exactName)) union(i, seenNameNoContact.get(row.exactName));\n  else seenNameNoContact.set(row.exactName, i);\n});\n\n// 2d. typo merge: same exact name + phone differs by 1 digit\nconst clusterPhones = new Map();\nconst clusterNames = new Map();\nrows.forEach((row, i) => {\n  const cid = find(i);\n  if (!clusterPhones.has(cid)) clusterPhones.set(cid, new Set());\n  for (const p of row.phones) clusterPhones.get(cid).add(p);\n  if (row.exactName) {\n    if (!clusterNames.has(cid)) clusterNames.set(cid, new Set());\n    clusterNames.get(cid).add(row.exactName);\n  }\n});\n\nconst nameGroups = new Map();\nfor (const [cid, names] of clusterNames) {\n  for (const n of names) {\n    if (!nameGroups.has(n)) nameGroups.set(n, []);\n    nameGroups.get(n).push(cid);\n  }\n}\nfor (const [, cids] of nameGroups) {\n  if (cids.length < 2) continue;\n  for (let i = 0; i < cids.length; i++) {\n    for (let j = i + 1; j < cids.length; j++) {\n      const a = cids[i], b = cids[j];\n      const pa = clusterPhones.get(a), pb = clusterPhones.get(b);\n      if (!pa || !pb || !pa.size || !pb.size) continue;\n      let merge = false;\n      for (const x of pa) {\n        for (const y of pb) {\n          if (x !== y && lev(x, y) === 1) { merge = true; break; }\n        }\n        if (merge) break;\n      }\n      if (merge) union(a, b);\n    }\n  }\n}\n\nconst clusters = new Map();\nrows.forEach((row, i) => {\n  const k = find(i);\n  (clusters.get(k) || clusters.set(k, []).get(k)).push(row);\n});\n\n// ================= 3. CHRONOLOGICAL ORDER =================\nconst infos = [...clusters.values()].map(list => {\n  const tsList = list.map(r => r.ts).filter(v => v !== null);\n  return {\n    list,\n    minTs: tsList.length ? Math.min(...tsList) : Infinity,\n    minRn: Math.min(...list.map(r => r.rn)),\n  };\n});\n\ninfos.sort((a, b) => {\n  if (a.minTs !== b.minTs) {\n    if (a.minTs === Infinity) return 1;\n    if (b.minTs === Infinity) return -1;\n    return a.minTs - b.minTs;\n  }\n  return a.minRn - b.minRn;\n});\n\n// ================= 4. ASSIGN LS01, LS02, ... =================\nlet nextNum = 1;\nconst out = [];\n\nfor (const { list } of infos) {\n  const uid = 'LS' + String(nextNum).padStart(2, '0');\n  nextNum++;\n\n  for (const row of list) {\n    if ((row.existingUid || '').toUpperCase() === uid) continue;\n    out.push({ json: { row_number: row.rn, UID: uid } });\n  }\n}\n\nout.sort((a, b) => a.json.row_number - b.json.row_number);\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        48
+      ],
+      "id": "fbdc6709-e7cd-4597-8ced-e1b34cf28b49",
+      "name": "Assign UID to Transactions",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1367523269,
+          "mode": "list",
+          "cachedResultName": " TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1367523269"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "UID",
+              "displayName": "UID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " PHONE NUMBER",
+              "displayName": " PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOCIALS",
+              "displayName": "SOCIALS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SERVICE AMOUNT ",
+              "displayName": "SERVICE AMOUNT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXPRESS SERVICE AMOUNT",
+              "displayName": "EXPRESS SERVICE AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DELIVERY AMOUNT",
+              "displayName": "DELIVERY AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL AMOUNT PAID",
+              "displayName": "TOTAL AMOUNT PAID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OUTSTANDING AMOUNT",
+              "displayName": "OUTSTANDING AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DISCOUNT AMOUNT",
+              "displayName": "DISCOUNT AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "UNIT PRICE",
+              "displayName": "UNIT PRICE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "METHOD OF PAYMENT",
+              "displayName": "METHOD OF PAYMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PAYMENT STATUS",
+              "displayName": "PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ITEM DESCRIPTION & TREATMENT REQUIRED",
+              "displayName": "ITEM DESCRIPTION & TREATMENT REQUIRED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL QTY (ITEM)",
+              "displayName": "TOTAL QTY (ITEM)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SERVICES",
+              "displayName": "SERVICES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FULL & PART  RESTORATION",
+              "displayName": "FULL & PART  RESTORATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "METALIC",
+              "displayName": "METALIC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CHAMELEON",
+              "displayName": "CHAMELEON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DELUXE",
+              "displayName": "DELUXE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SPA TREATMENT",
+              "displayName": "SPA TREATMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INNER MARCO",
+              "displayName": "INNER MARCO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FLOOR LEATHER CHANGE",
+              "displayName": "FLOOR LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PADDING",
+              "displayName": "PADDING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ADJUSTMENT",
+              "displayName": "ADJUSTMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REPAIRS",
+              "displayName": "REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GLUEING",
+              "displayName": "GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ELASTIC CHANGE",
+              "displayName": "ELASTIC CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HANDLE CHANGE",
+              "displayName": "HANDLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ZIP CHANGE",
+              "displayName": "ZIP CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ZIP HEAD",
+              "displayName": "ZIP HEAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXPANSION ",
+              "displayName": "EXPANSION ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HEEL CAP &  HEEL REPLACEMENT",
+              "displayName": "HEEL CAP &  HEEL REPLACEMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CLEANING",
+              "displayName": "CLEANING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FULL & HALF SOLE CHANGE",
+              "displayName": "FULL & HALF SOLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HEEL REPAIR",
+              "displayName": "HEEL REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STRAP FIXING",
+              "displayName": "STRAP FIXING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AUTO MOBILE SPA",
+              "displayName": "AUTO MOBILE SPA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AUTOMOBILE ",
+              "displayName": "AUTOMOBILE ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AUTOMOBILE REPAIRS",
+              "displayName": "AUTOMOBILE REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BELT GLUEING",
+              "displayName": "BELT GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOE REPAIR",
+              "displayName": "TOE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LEATHER CHANGE",
+              "displayName": "LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOFA",
+              "displayName": "SOFA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BELT",
+              "displayName": "BELT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "WATCH REPAIR",
+              "displayName": "WATCH REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ZIP REPAIR",
+              "displayName": "ZIP REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HANDLE REPAIR",
+              "displayName": "HANDLE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REDUCTION",
+              "displayName": "REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BELT REDUCTION",
+              "displayName": "BELT REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BELT REPAIR",
+              "displayName": "BELT REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HOME FURNITURE",
+              "displayName": "HOME FURNITURE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "METAL SPRAY",
+              "displayName": "METAL SPRAY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BAG SHAPPER(NO LONGER IN STOCK)",
+              "displayName": "BAG SHAPPER(NO LONGER IN STOCK)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ACCESSORIES",
+              "displayName": "ACCESSORIES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SERVICE LEVEL",
+              "displayName": "SERVICE LEVEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS OF TASK",
+              "displayName": "STATUS OF TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ITEM SHELVE NO",
+              "displayName": "ITEM SHELVE NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PICKUP DATE",
+              "displayName": "PICKUP DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PICK-UP STATUS",
+              "displayName": "PICK-UP STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HOW DID YOU  HEAR ABOUT US",
+              "displayName": "HOW DID YOU  HEAR ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FEEDBACKS",
+              "displayName": "FEEDBACKS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        48
+      ],
+      "id": "b3956893-8587-4d31-a775-954030ec49dd",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "This is the code node i used to assign UID LS to the transaction sheet thsi is to help ensure that when records are moved from transactions to Customers overviews or demurrage no clients records is omittied"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        32,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "c3797b77-c70f-4189-8ef2-50d6f35e3822",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Restore the demurrage items that came out of \"Finish demurrage rows\"\nreturn $('Finish demurrage rows').all().map(i => ({ json: i.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        864
+      ],
+      "id": "904af70d-0782-4a65-b98d-628ebfd2826a",
+      "name": "Restore Demurrage Items"
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1283980481,
+          "mode": "list",
+          "cachedResultName": "DEMURRAGE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1283980481"
+        },
+        "clear": "specificRange",
+        "range": "A2:ZZ"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2288,
+        784
+      ],
+      "id": "7367dd0e-3f59-4b0c-8565-d871cd5eb500",
+      "name": "Clear Demurrage Rows",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jydVz0125rMM3KmL",
+          "name": "CREDS"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        256
+      ],
+      "id": "a12079d9-4bd5-4cf8-a9f5-dcad77db9859",
+      "name": "AI Agent",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-3-12b-it",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        448
+      ],
+      "id": "b749cd0d-81bd-4ce2-b2f6-6d6175644db8",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "8kP6TeJOsiN0sFLy",
+          "name": "Sandra OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}\n\nIMPORTANT RULES (they override anything above):\n- No web search is available. Ignore any mention of search results. Use only your own knowledge.\n- Answer only when you are 100% sure. If you are not sure, leave the value as an empty string and set its _sure flag to false.\n- gender must be exactly \"Male\", \"Female\" or \"Business\". A unisex, unfamiliar or unclear name gets \"\" and gender_sure false.\n- location must be a Nigerian city only (for example Abuja or Lagos), and only when the address itself clearly names that city or a well-known place in it. Otherwise \"\" and place_sure false.\n- Parts you were not asked about stay empty and false.\n- Reply with ONE JSON object only. No markdown, no code fences, no explanation. Exactly this shape:\n{\"gender\":\"\",\"gender_sure\":false,\"location\":\"\",\"place_sure\":false}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 4000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1712,
+        304
+      ],
+      "id": "9045d5e4-b0e5-42e0-8cc9-94d700642ea1",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Using in place of Ask Ai https\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 400,
+        "width": 848,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1440,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "400144ae-4001-4f5b-8f0a-e87bd392ed65",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        720
+      ],
+      "id": "4f156586-d6d9-4494-bc1f-f0146a93450d",
+      "name": "Every 5 minutes",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": 50,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        592
+      ],
+      "id": "91b30325-3c0b-4968-999d-a8f9cb4236a2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1024,
+        512
+      ],
+      "typeVersion": 1,
+      "id": "c312a745-5afc-4ea5-9111-eedeaf6b9081",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1280,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "a4f6174a-e5b3-46d9-9331-cacef7acd0fc",
+      "name": "Sticky Note3"
+    }
+  ],
+  "connections": {
+    "Run test (click Execute workflow)": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get CUSTOMER OVERVIEW rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CUSTOMER OVERVIEW rows": {
+      "main": [
+        [
+          {
+            "node": "Get DEMURRAGE rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get DEMURRAGE rows": {
+      "main": [
+        [
+          {
+            "node": "Work out invoices, clients and demurrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out invoices, clients and demurrage": {
+      "main": [
+        [
+          {
+            "node": "List people for lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List people for lookup": {
+      "main": [
+        [
+          {
+            "node": "Anyone to look up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anyone to look up?": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finish client rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finish demurrage rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish client rows": {
+      "main": [
+        [
+          {
+            "node": "Existing client?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish demurrage rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing client?": {
+      "main": [
+        [
+          {
+            "node": "Update existing client row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add new client row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign UID to Transactions": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Demurrage Items": {
+      "main": [
+        [
+          {
+            "node": "Add rows to DEMURRAGE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Demurrage Rows": {
+      "main": [
+        [
+          {
+            "node": "Restore Demurrage Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Finish client rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finish demurrage rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 minutes": {
+      "main": [
+        []
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Clear Demurrage Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "ZJuQ94cH86Oz5lp2",
+      "projectId": "WLAsCBM32Lg5ppxI",
+      "createdAt": "2026-12-18T13:02:33.044Z",
+      "updatedAt": "2026-12-18T13:02:33.044Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

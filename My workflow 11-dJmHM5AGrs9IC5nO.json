@@ -1,0 +1,53 @@
+{
+  "id": "dJmHM5AGrs9IC5nO",
+  "name": "My workflow 11",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-27T19:31:15.025Z",
+  "updatedAt": "2026-09-27T19:45:27.666Z",
+  "isArchived": true,
+  "versionId": "0506784f-f5af-4512-9a1b-30e3f5d18844",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "67121c91-0d38-4a71-8346-f506477e4f5e",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "dJmHM5AGrs9IC5nO",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-27T19:31:15.025Z",
+      "updatedAt": "2026-09-27T19:31:15.025Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "7JnhZiOfT702NzbB",
+  "name": "error operation",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-09T20:12:33.563Z",
+  "updatedAt": "2026-09-11T20:13:35.499Z",
+  "isArchived": true,
+  "versionId": "85eb118e-3add-4177-a599-54aa02598d9f",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        976,
+        160
+      ],
+      "id": "e95ed97c-005e-4945-a618-6a605d325263",
+      "name": "Qwen Cloud Chat Model"
+    }
+  ],
+  "connections": {
+    "Qwen Cloud Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "ndYddM3x4bi9gM9Y",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "7JnhZiOfT702NzbB",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-09T20:12:33.563Z",
+      "updatedAt": "2026-09-09T20:12:33.563Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

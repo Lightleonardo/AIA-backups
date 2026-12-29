@@ -1,0 +1,97 @@
+{
+  "id": "yRHII8sT709rLjJb",
+  "name": "staff",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-12-02T07:56:19.653Z",
+  "updatedAt": "2026-12-02T07:59:08.492Z",
+  "isArchived": false,
+  "versionId": "6f7f96e9-a094-47ca-bbb4-5ff8237e04fe",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "5008dabc-40ba-4b79-b9d0-9822f233cc09",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e2fd0622-0e71-4ec8-acd7-3e556b05ff46",
+      "name": "Webhook",
+      "webhookId": "5008dabc-40ba-4b79-b9d0-9822f233cc09",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 152556986,
+          "mode": "list",
+          "cachedResultName": "STAFF",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=152556986"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9df70a2d-e7fd-4caa-a230-e8b6bb1d59ab",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "yRHII8sT709rLjJb",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-12-02T07:56:19.653Z",
+      "updatedAt": "2026-12-02T07:56:19.653Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

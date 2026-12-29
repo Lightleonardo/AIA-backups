@@ -1,0 +1,203 @@
+{
+  "id": "mLtAd4Dnr44vp3Bj",
+  "name": "My workflow 8",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-08T19:32:23.974Z",
+  "updatedAt": "2026-09-09T14:00:13.842Z",
+  "isArchived": false,
+  "versionId": "f4e30c3e-37a4-42ee-b07c-30c323baa2f5",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "a9f038f0-9771-4a24-ab19-cfd4e6558406",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c38bd502-ad70-4cb6-b091-ba3a66444482",
+      "name": "Webhook",
+      "webhookId": "a9f038f0-9771-4a24-ab19-cfd4e6558406"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2e418fe2-e80d-44de-8879-8cdfa1b30abb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "79240d45-80e3-47d4-b499-1e60abbd2683",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "Task"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        720,
+        144
+      ],
+      "id": "95998c2b-9118-49b1-a1c3-28fad307eff5",
+      "name": "Get many rows in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "cE0o4uapd1iX34kt",
+          "name": "taskmanager"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        448,
+        160
+      ],
+      "id": "2225788c-069a-410c-95cd-921d3e0204b4",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "DZUhuwoq7WBAd1mC",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "82356b82-2eda-47de-b8d2-a4fed4d73b1b",
+      "name": "Send a message",
+      "webhookId": "af515d08-a444-4ce6-a750-a22e214422d3",
+      "credentials": {
+        "discordBotApi": {
+          "id": "QFk4mfXGuOx50Ru2",
+          "name": "Automated-Agent"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "mLtAd4Dnr44vp3Bj",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-08T19:32:23.974Z",
+      "updatedAt": "2026-09-08T19:32:23.974Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

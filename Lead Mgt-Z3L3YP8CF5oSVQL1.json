@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-06-24T12:59:53.607Z",
-  "createdAt": "2026-06-10T01:06:04.549Z",
   "id": "Z3L3YP8CF5oSVQL1",
   "name": "Lead Mgt",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-10T01:06:04.549Z",
+  "updatedAt": "2026-06-24T12:59:53.607Z",
   "isArchived": false,
+  "versionId": "7ccdb574-b799-4f0f-bd0d-7ff15903e8cc",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {},
@@ -35,25 +38,23 @@
     }
   ],
   "connections": {},
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "7ccdb574-b799-4f0f-bd0d-7ff15903e8cc",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-06-10T01:06:04.549Z",
-      "createdAt": "2026-06-10T01:06:04.549Z",
       "role": "workflow:owner",
       "workflowId": "Z3L3YP8CF5oSVQL1",
-      "projectId": "PfoaOEcVESuaMjLZ"
+      "projectId": "PfoaOEcVESuaMjLZ",
+      "createdAt": "2026-06-10T01:06:04.549Z",
+      "updatedAt": "2026-06-10T01:06:04.549Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

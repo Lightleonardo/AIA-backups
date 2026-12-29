@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-22T17:05:10.342Z",
-  "createdAt": "2026-08-22T16:15:54.203Z",
   "id": "Q3mgpPFWkx1UvDq8",
   "name": "class test",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-22T16:15:54.203Z",
+  "updatedAt": "2026-08-22T17:05:10.342Z",
   "isArchived": true,
+  "versionId": "ba600948-037a-4eee-96df-64ec47043cf4",
+  "triggerCount": 1,
   "nodes": [
     {
       "parameters": {
@@ -266,6 +269,7 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -276,22 +280,19 @@
       "recurrenceRules": []
     }
   },
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "ba600948-037a-4eee-96df-64ec47043cf4",
-  "activeVersionId": null,
-  "triggerCount": 1,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-22T16:15:54.203Z",
-      "createdAt": "2026-08-22T16:15:54.203Z",
       "role": "workflow:owner",
       "workflowId": "Q3mgpPFWkx1UvDq8",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-22T16:15:54.203Z",
+      "updatedAt": "2026-08-22T16:15:54.203Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

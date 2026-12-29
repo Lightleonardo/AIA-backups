@@ -1,0 +1,609 @@
+{
+  "id": "cfx4916vV39mM3cp",
+  "name": "applied annotation-Email classifier",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-16T19:30:13.537Z",
+  "updatedAt": "2026-09-27T18:58:15.308Z",
+  "isArchived": false,
+  "versionId": "0a6dab43-341d-4d40-b293-31e713ab869a",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": []
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        -48
+      ],
+      "id": "4ebb77ca-52cf-4768-b4af-f13ec82a4aba",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.Text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "urgent",
+              "description": "statement that indicate urgency, or need immediate attention"
+            },
+            {
+              "category": "casual",
+              "description": "any statement that is conversation or just plain casual"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other",
+          "systemPromptTemplate": "Please classify the text provided by the user into one of the following categories: {categories}, and use the provided formatting instructions below. Don't explain, and only output the jSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        -128
+      ],
+      "id": "31aff0c2-1a1c-4433-86cc-8f289d646768",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8aef9fda-f009-411a-b0b5-76a08e1d2fe9",
+              "name": "Text",
+              "value": "={{ $json.Subject }}\n{{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "426ad6ba-4e5f-4f09-8f58-c39742a9245b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        80
+      ],
+      "id": "3f81da90-9289-45dc-9f4e-80894837f676",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8ThwjbFA7ss1hLCR",
+          "name": "lightleo gemini"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        752,
+        80
+      ],
+      "id": "1ff6cb91-3139-483e-a414-919fa1ce1664",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_1560208257910250550"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -240
+      ],
+      "id": "16b25b06-403e-4095-ae01-ac4de9e3452c",
+      "name": "tag as urgent",
+      "webhookId": "a4d3b2c0-0d42-451b-ab11-1e5e43833ac2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_9163377712650158458"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -80
+      ],
+      "id": "a0f4c4e5-516e-46d8-8744-0a59ffdcfb8b",
+      "name": "tag as casual",
+      "webhookId": "a4d3b2c0-0d42-451b-ab11-1e5e43833ac2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EglMyY518snvT557",
+          "name": "Light opara"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## tag label classifier\nwatches email --- collects subject and email body --- classify if urgent or casual= label as such",
+        "height": 464,
+        "width": 1200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "f5ca0053-10aa-422b-909f-f650327d3712",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "tag as urgent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "tag as casual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "staticData": {
+    "node:Gmail Trigger": {
+      "Gmail Trigger": {
+        "lastTimeChecked": 1789935662,
+        "pendingMessageIds": [
+          "1a0be5690ddff7af",
+          "1a0bde8b66a734d1",
+          "1a0bdd520ffe673d",
+          "1a0bd197bc5ffb21",
+          "1a0bd122946d2107",
+          "1a0bd0cf8f1ac0e7",
+          "1a0bc04063edca2f",
+          "1a0bb4bc9e58f5a8",
+          "1a0bb11440db55e3",
+          "1a0bad2dbe507cf8",
+          "1a0bad2bca7fca16",
+          "1a0bad2351cc6f67",
+          "1a0bad15dad4c2b3",
+          "1a0baace9d453814",
+          "1a0ba7d08ef6c686",
+          "1a0ba536aa4b8703",
+          "1a0b8c25fc5ffa96",
+          "1a0b8be5cbda7d1b",
+          "1a0b8aec45c4ca20",
+          "1a0b80c82038b585",
+          "1a0b80c7d661443e",
+          "1a0b7975fc9be973"
+        ],
+        "noProgressTicks": 0,
+        "possibleDuplicates": [
+          "1a0c07ab7e840c85",
+          "1a0bffc4d1e9103d",
+          "1a0bfe8944f7426f",
+          "1a0bf85689a32157",
+          "1a0bf6669d6784c9",
+          "1a0bf50afe382bee",
+          "1a0bf4d59c06b3cd",
+          "1a0bf324b474605e",
+          "1a0bf30a4ea4ab45",
+          "1a0bec471fe4bbe8"
+        ]
+      }
+    }
+  },
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "1a0bffc4d1e9103d",
+          "threadId": "1a0bffc4d1e9103d",
+          "snippet": "1240 applications. Not one call back ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌ ͏ ‌",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 46184,
+          "historyId": "622296",
+          "internalDate": "1789927349000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_PROMOTIONS",
+              "name": "CATEGORY_PROMOTIONS"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "Subject": "I nearly gave up",
+          "From": "TechTalk <contact@techtalkuk.co>",
+          "To": "<lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bfe8944f7426f",
+          "threadId": "1a0bfe8944f7426f",
+          "snippet": "When the new CTO is in character Product Hunt The Roundup Sunday, Sep 20 by Product Hunt When the new CTO is in character gm legends. It&#39;s Sunday. This week: Disney gets a CTO, three ways to go 3D,",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 68719,
+          "historyId": "622222",
+          "internalDate": "1789926085000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "Product Hunt Weekly <hello@deeperlearning.producthunt.com>",
+          "To": "lightopara@gmail.com",
+          "Subject": "😸 Disney eyes AI"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf85689a32157",
+          "threadId": "1a0bf85689a32157",
+          "snippet": "The top tools, stories, and breakthroughs you missed this week ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 130078,
+          "historyId": "622137",
+          "internalDate": "1789919585000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "\"TAAFT - There's An AI For That\" <hi@mail.theresanaiforthat.com>",
+          "Subject": "🦾 This Week in AI",
+          "To": "\"lightopara@gmail.com\" <lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf6669d6784c9",
+          "threadId": "1a0bf6669d6784c9",
+          "snippet": "Keep track of your Google Account data lightopara@gmail.com You&#39;re receiving this email because you used Sign in with Google to sign in to Moises - The Ultimate AI Music Platform on 20 September at",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 80591,
+          "historyId": "622064",
+          "internalDate": "1789917554000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "Subject": "You shared some Google Account data with Moises - The Ultimate AI Music Platform",
+          "From": "Google <noreply-accounts@google.com>",
+          "To": "lightopara@gmail.com"
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf50afe382bee",
+          "threadId": "1a0bf50afe382bee",
+          "snippet": "A live LA traffic camera, turned into an instrument. Every car crossing the line plays a note. Product Hunt The Leaderboard Sunday, Sep 20 by Product Hunt Presented by Framer 3.0 freeways, media keys,",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 75738,
+          "historyId": "621989",
+          "internalDate": "1789916130000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "Product Hunt Daily <hello@deeperlearning.producthunt.com>",
+          "To": "lightopara@gmail.com",
+          "Subject": "The 101 is playing music"
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf4d59c06b3cd",
+          "threadId": "1a0bf4d59c06b3cd",
+          "snippet": "Electrical Fundamentals ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 62277,
+          "historyId": "621920",
+          "internalDate": "1789915911000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "World of Electrical via LinkedIn <newsletters-noreply@linkedin.com>",
+          "Subject": "Relay Logic: The Foundation That Makes Ladder Logic Make Sense",
+          "To": "Light Opara <lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 5
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf324b474605e",
+          "threadId": "1a0bf324b474605e",
+          "snippet": "Building an AI Automation Agency | Python &amp; n8n Learner | Automating Business Processes ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 115202,
+          "historyId": "621855",
+          "internalDate": "1789914139000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_SOCIAL",
+              "name": "CATEGORY_SOCIAL"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "LinkedIn <messages-noreply@linkedin.com>",
+          "Subject": "👤 Light, add Furkan Khan",
+          "To": "Light Opara <lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 6
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bf30a4ea4ab45",
+          "threadId": "1a0bf30a4ea4ab45",
+          "snippet": "Three prompts and it handles the replies. Plus Claude Docs and Slides, and ChatGPT applying to jobs. ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 50619,
+          "historyId": "621783",
+          "internalDate": "1789914029000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_UPDATES",
+              "name": "CATEGORY_UPDATES"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "Maverick AI <maverick@maltin.com>",
+          "Subject": "ChatGPT just negotiated my bills for me",
+          "To": "Light <lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 7
+        }
+      },
+      {
+        "json": {
+          "id": "1a0bec471fe4bbe8",
+          "threadId": "1a0bec471fe4bbe8",
+          "snippet": "You&#39;re getting noticed ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏ ͏",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 50644,
+          "historyId": "621709",
+          "internalDate": "1789906939000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_SOCIAL",
+              "name": "CATEGORY_SOCIAL"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "LinkedIn <messages-noreply@linkedin.com>",
+          "Subject": "43 people viewed your profile",
+          "To": "Light Opara <lightopara@gmail.com>"
+        },
+        "pairedItem": {
+          "item": 8
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "cfx4916vV39mM3cp",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-16T19:30:13.537Z",
+      "updatedAt": "2026-09-16T19:30:13.537Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

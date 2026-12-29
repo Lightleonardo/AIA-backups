@@ -1,0 +1,2004 @@
+{
+  "id": "uIUaArIJS6opL0I1",
+  "name": "Forms",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-10-18T17:08:19.278Z",
+  "updatedAt": "2026-11-11T21:49:15.296Z",
+  "isArchived": false,
+  "versionId": "a97494cc-bc88-41ae-8cb8-523d9016f647",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tracffic \non schdule get 20 files id, send through loop for batch processing 1per batch\nWatch for Invoice on drive\n\n\n\n* schedule trigger runs  every day at 9am, 10am, 11am &1pm\n*search drive for sales transaction images\n*get ids and passes through for processing\n* only unprocessed images live here to avoid duplicate processing.\n* email to notify when no files found on the drive **note** set up \"To\" in email",
+        "height": 709.5781339256318,
+        "width": 1028,
+        "color": 7
+      },
+      "id": "fc1c6b60-1269-4881-b07b-e06a30aebc9d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## converts markdown to json for proper logging\nmove to extracted/logged invoice to Avoid Duplication\n",
+        "height": 440,
+        "width": 826,
+        "color": 7
+      },
+      "id": "257fea7f-16c9-46c8-8f1f-c43b6e8ce0fb",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "16dOEVIcoqyFedBB51ay8YAs_Bdh7HsG9",
+          "mode": "list",
+          "cachedResultName": "SALES REGISTER",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/16dOEVIcoqyFedBB51ay8YAs_Bdh7HsG9"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "id": "c3d69a7f-329b-44f9-ac44-c83617c945fc",
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        192,
+        624
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "d8ymOnoEhuPOoFxk",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21
+            },
+            {
+              "triggerAtHour": 10
+            },
+            {
+              "triggerAtHour": 11
+            },
+            {
+              "triggerAtHour": 13
+            }
+          ]
+        }
+      },
+      "id": "1b9e7865-b402-4f70-8578-0c7f0b040077",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        192,
+        448
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "sendTo": "egbesandrachiamaka@gmail.com",
+        "subject": "clergy notification",
+        "message": "=Data clerk search failed.\n\nNode that failed: data clerk updated (Google Drive search of the SALES REGISTER folder)\nWorkflow: {{ $workflow.name }}\nExecution ID: {{ $execution.id }}\nTime: {{ $now.format('dd/MM/yyyy HH:mm') }}\n\nError message from Google:\n{{ (() => { const e = $json.error; return typeof e === 'string' ? e : (e?.description || e?.message || JSON.stringify(e || {})); })() }}\n\nLikely root cause:\n{{ (() => { const e = $json.error; const m = (typeof e === 'string' ? e : (e?.description || e?.message || JSON.stringify(e || {}))).toLowerCase(); if (/invalid_grant|unauthorized|401|token|expired|revoked|refresh|credential/.test(m)) return 'The Google login for the Ls Drive credential has expired or was revoked. Open Credentials > Ls Drive > Reconnect and sign in with Google.'; if (/403|forbidden|permission|insufficient|not have access/.test(m)) return 'The connected Google account has no permission to open the SALES REGISTER folder. Check that the folder is shared with that account.'; if (/404|not found/.test(m)) return 'The SALES REGISTER folder was not found. It may have been deleted, moved or renamed, so re-select the folder in the search node.'; if (/429|quota|rate|limit|too many/.test(m)) return 'Google rate limit or quota reached. Wait and retry, or reduce how often the schedule runs.'; if (/500|502|503|504|timeout|timed out|unavailable|not able to process/.test(m)) return 'Google was temporarily unavailable. Turn on Retry On Fail for this node.'; return 'Could not tell from the message. Open Executions > this run > data clerk updated > error output for details.'; })() }}",
+        "options": {}
+      },
+      "id": "4c7f86eb-5f7c-43b4-bd2f-b936fba5096b",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        576
+      ],
+      "webhookId": "87d15472-4859-4090-8d64-2ff9313702bd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JZ46O8FGFfTkoXNI",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "67803c8f-a902-42bf-bc51-d385a63457d2",
+      "name": "No Operation, do nothing",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemma-4-26b-a4b-it",
+          "mode": "list",
+          "cachedResultName": "Gemma 4 26B A4B IT"
+        },
+        "text": "Read this photo of a handwritten sales document and convert it into one output row per transaction. Do not add commentary, explanation, or a thinking process - output only the final table. The image is ONE of two layouts.\n=== LAYOUT A: SALES REGISTER PAGE ===\n- A date line (e.g. \"22/9/2023 Fri\", \"3/10/24 Thurs\") sits on its own row. Every row under it, until the next date line, uses that date. Several date lines on a page means several days.\n- Skip any \"Total Sale\" or subtotal line.\n- date: only the digits and slashes of the date line, exactly as written. Drop weekday words. Do not add or change a year.\n- invoice_id and method_of_payment: each row has a reference code like \"POS/2577\", \"TFR/2578\", \"TRF/2579\", \"CASH/0167\". The number after \"/\" goes ONLY to invoice_id (e.g. 2577). The letters before \"/\" go ONLY to method_of_payment: POS -> \"POS\", CASH -> \"Cash\", TFR or TRF -> \"Transfer\".\n- name: the customer name exactly as written. Do not correct it.\n- total_qty: the small number next to the name. Blank if none.\n- item_description: all the text on that row describing the item/service, exactly as written (e.g. \"Milan/Glueing\", \"Full restoration\", \"bal 5k\"). Never blank if there is any text on the row.\n- service_amount: the amount in the amount column, digits and commas only.\n- total_amount_paid: the same value as service_amount.\n- outstanding_amount: only if the row says the customer still owes, e.g. \"bal 5k\" -> 5000. Blank otherwise.\n- discount_amount: only if the row states a discount, e.g. \"disc 2k\" -> 2000. Blank otherwise.\n- pickup_date: the short date at the end of the row exactly as written (e.g. \"6/10\"). Blank if \"-\" or missing. Do not add a year.\n- service_category: \"Milan\" if the item is footwear/shoes; \"Monaco\" for everything else (bags, wallets, belts, sofas, furniture, automobile, spa, any other item); \"Monaco/Milan\" if both are on the row. Words like \"restoration\" do not change the category. Blank only if the row names no service (e.g. \"Bal payment\").\n- home_address: only if an address is written on the row or page (text with \"No.\", \"Plot\", a street or area name), exactly as written. Otherwise blank.\n- phone_number, email_address, instagram_handle, how_heard, items_checked: blank for this layout unless clearly written.\n=== LAYOUT B: CUSTOMER CHECK-IN FORM ===\n- name, phone_number, email_address: copy exactly as written. Do not correct anything.\n- home_address: copy what is written on the \"Residential Address\" line (it may run onto a second line - join both lines). If that line is empty, use any address-like text written anywhere else on the form (text with \"No.\", \"Plot\", a house number, a street, estate or area name), exactly as written.\n- instagram_handle: the Instagram/IG account if written anywhere on the form, else blank.\n- how_heard: the answer to \"how did you hear about us\" if written, else blank.\n- items_checked: which TYPE OF ITEMS boxes are marked (tick, cross, X or scribble): Bag, Wallet, Shoe, Belt, Other items. Comma-separated, blank if none.\n- service_category: decided ONLY by the marked boxes. Shoe -> \"Milan\"; Bag, Wallet, Belt or Other items -> \"Monaco\"; Shoe plus any other -> \"Monaco/Milan\".\n- total_qty: the number on the \"Number of items\" line (e.g. \"3 items\" -> 3).\n- TRANSACTIONS: the details of each transaction can be handwritten in the top description area (the \"Spa treatment\" / \"Number of items\" lines and the space around them) OR in lines at the bottom, just above the signature. A transaction line looks like \"Service amount 15,000, Category: Milan/Glueing, Method of payment: POS, Date 23/04/2019, Invoice ID: 1105\". Read the WHOLE form for these. EACH transaction line is a separate transaction and becomes its own row, in the order written, with the customer details (name, phone_number, email_address, home_address, instagram_handle, how_heard, total_qty, items_checked) repeated on every row. For each transaction row:\n  - date = the date written on that transaction line (not the form date at the bottom).\n  - service_amount and invoice_id (digits only) = from that line. total_amount_paid = service_amount.\n  - method_of_payment = the payment method written on that line: POS -> \"POS\", Cash -> \"Cash\", Transfer or TRF or TFR -> \"Transfer\". Blank if not written.\n  - item_description = the service wording on that line (e.g. \"Milan/Glueing\", then \"Glueing\"). Write \"London Spa\" as \"SPA\".\n  - outstanding_amount / discount_amount only if written (e.g. \"bal 5k\" -> 5000).\n- If the form has NO transaction lines at all, output ONE row: date = the date next to \"Date\" at the bottom, item_description = the text on the \"Spa treatment\" line (\"London Spa\" -> \"SPA\"), amounts blank, method_of_payment blank unless written. If the \"Number of items\" line names an item (e.g. \"1 hat\"), add it after a comma (e.g. \"SPA, hat\").\n- pickup_date: blank unless a pickup date is written.\n=== GENERAL ===\n- Dates: copy digits exactly as written (a \"18\" year stays \"18\"); never invent a year.\n- \"London Spa\" is now called \"SPA\". \"Bag shopper\" is a retired but valid service (category Monaco).\n- Amounts: digits and commas only, no currency symbol. \"5k\" -> 5000.\n- If a value is illegible, leave it empty - never guess.\n- Never put a \"|\" inside a cell; use \"/\" instead. Use an empty cell for any blank value.\nOutput ONLY a markdown table with this header row, then a separator row, then one row per transaction - every row must have exactly 18 cells in this order:\n| date | invoice_id | name | phone_number | email_address | home_address | instagram_handle | service_amount | discount_amount | total_amount_paid | outstanding_amount | method_of_payment | item_description | total_qty | items_checked | service_category | pickup_date | how_heard |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "inputType": "binary",
+        "options": {}
+      },
+      "id": "1d4fd7bf-06d1-466e-81c8-c1f93ef2c163",
+      "name": "Analyze an image",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        272
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "z8KDs46jPAf2m76x",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7d39672-2bb4-441c-abb9-d11c5c9d7418",
+              "name": "text.markdown",
+              "value": "={{ $json.content.parts.filter(p => !p.thought).map(p => p.text).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "44a9b8f0-023b-4983-84e5-2f1a813f7251",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1824,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The text inside <markdown> below is already a finished markdown table with the correct header row and correct data. Output it back exactly as given - character for character - with no changes, no additions, no commentary, and no thinking process.\n\n<markdown>{{ $json.text.markdown }}</markdown>"
+      },
+      "id": "4fa9dd8e-8717-46a0-ad13-736dc2c1bec8",
+      "name": "Apply Data Extraction Rules1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        2208,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "id": "5a2df443-f727-463d-bb2b-ad8272a170ae",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        416
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "eG0ROpWZQ6CRAbXf",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Read the markdown table\nconst markdown = $input.first()?.json?.text || '';\nconst lines = markdown.split('\\n').map(l => l.trim()).filter(l => l.startsWith('|') && l.endsWith('|'));\n\n// No table found: skip parsing and pass the raw text through\nif (lines.length < 2) {\n  return [{ json: { table_found: false, raw_text: markdown } }];\n}\n\nconst splitRow = l => l.slice(1, -1).split('|').map(c => c.trim());\nconst isSeparator = l => /^\\|[\\s:|-]+\\|$/.test(l);\nconst headers = splitRow(lines[0]).map(h => h.toLowerCase());\nconst records = lines\n  .slice(1)\n  .filter(l => !isSeparator(l))\n  .map(l => {\n    const cells = splitRow(l);\n    const o = {};\n    headers.forEach((h, i) => { o[h] = (cells[i] || '').trim(); });\n    return o;\n  })\n  .filter(o => !(o.date === 'date' && o.name === 'name'))\n  .filter(o => o.name || o.service_amount || o.invoice_id || o.item_description);\n\n// Table header exists but no usable rows: also pass the raw text through\nif (records.length === 0) {\n  return [{ json: { table_found: false, raw_text: markdown } }];\n}\n\n// 2. Helpers\nconst clean = v => {\n  const s = String(v == null ? '' : v).trim();\n  return /^(-+|—|–|n\\/?a|null|none|nil)$/i.test(s) ? '' : s;\n};\nconst parseDate = s => {\n  const m = clean(s).match(/(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})(?:\\s*[\\/.\\-]\\s*(\\d{2,4}))?/);\n  if (!m) return null;\n  let y = m[3] ? parseInt(m[3], 10) : null;\n  if (y !== null && y < 100) y += 2000;\n  return { d: parseInt(m[1], 10), m: parseInt(m[2], 10), y };\n};\nconst pad = n => String(n).padStart(2, '0');\nconst fmtDate = dt => {\n  if (!dt) return '';\n  const base = pad(dt.d) + '/' + pad(dt.m);\n  return dt.y ? base + '/' + dt.y : base;\n};\nconst amount = v => {\n  const s = clean(v).toLowerCase().replace(/[₦#,\\s]/g, '').replace(/^n(?=\\d)/, '');\n  const m = s.match(/^(\\d+(?:\\.\\d+)?)(k)?/);\n  if (!m) return '';\n  return String(Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1) * 100) / 100);\n};\nconst normMethod = v => {\n  const s = clean(v).toLowerCase();\n  if (!s) return '';\n  if (/^(tfr|trf|transfer|trans)/.test(s)) return 'Transfer';\n  if (/^pos/.test(s)) return 'POS';\n  if (/^cash/.test(s)) return 'Cash';\n  return '';\n};\nconst normCategory = v => {\n  const s = clean(v).toLowerCase();\n  const milan = /mil+[ai]+n/.test(s);\n  const monaco = /monaco/.test(s);\n  if (milan && monaco) return 'Monaco/Milan';\n  if (milan) return 'Milan';\n  if (monaco) return 'Monaco';\n  return '';\n};\nconst categoryFromBoxes = v => {\n  const s = clean(v).toLowerCase();\n  if (!s) return '';\n  const shoe = /shoe|foot/.test(s);\n  const other = /bag|wallet|belt|other|furniture|auto|sofa/.test(s);\n  if (shoe && other) return 'Monaco/Milan';\n  if (shoe) return 'Milan';\n  if (other) return 'Monaco';\n  return '';\n};\n\n// 3. Year completion\nlet firstYear = null;\nfor (const r of records) { const d = parseDate(r.date); if (d && d.y) { firstYear = d.y; break; } }\nlet lastYear = null;\n\n// 4. Build the rows\nreturn records.map(r => {\n  const td = parseDate(r.date);\n  if (td) {\n    if (!td.y) td.y = lastYear || firstYear;\n    if (td.y) lastYear = td.y;\n  }\n  const pd = parseDate(r.pickup_date);\n  if (pd && !pd.y && td && td.y) {\n    pd.y = td.y;\n    if (pd.m < td.m || (pd.m === td.m && pd.d < td.d)) pd.y = td.y + 1;\n  }\n\n  // invoice number = digits after the \"/\" (POS/2577 -> 2577); the letters before it are the payment method\n  const rawInvoice = clean(r.invoice_id);\n  let method = normMethod(r.method_of_payment);\n  const ref = rawInvoice.match(/^([A-Za-z]+)\\s*[\\/\\-]?\\s*(\\d+)$/);\n  if (!method && ref) method = normMethod(ref[1]);\n  const invoice = ref ? ref[2] : rawInvoice.replace(/^.*[\\/\\\\]/, '').replace(/[^\\d]/g, '');\n\n  const desc = clean(r.item_description).replace(/london\\s*spa/ig, 'SPA').replace(/\\s+/g, ' ').trim();\n  const service = amount(r.service_amount);\n  const paid = amount(r.total_amount_paid) || service;\n  let outstanding = amount(r.outstanding_amount);\n  let discount = amount(r.discount_amount);\n  if (!outstanding) {\n    const b = desc.match(/\\bbal(?:ance|\\.)?\\s*[:\\-]?\\s*(?:₦|n|#)?\\s*([\\d.,]+\\s*k?)/i);\n    if (b) outstanding = amount(b[1]);\n  }\n  if (!discount) {\n    const d = desc.match(/\\bdisc(?:ount|\\.)?\\s*[:\\-]?\\s*(?:₦|n|#)?\\s*([\\d.,]+\\s*k?)/i);\n    if (d) discount = amount(d[1]);\n  }\n\n  const category = categoryFromBoxes(r.items_checked) || normCategory(r.service_category);\n  const phone = clean(r.phone_number).replace(/[^\\d+]/g, '');\n  const qty = clean(r.total_qty).match(/\\d+/);\n\n  return {\n    json: {\n      date: fmtDate(td),\n      invoice_id: invoice,\n      name: clean(r.name),\n      phone_number: phone,\n      email_address: clean(r.email_address),\n      home_address: clean(r.home_address),\n      instagram_handle: clean(r.instagram_handle),\n      service_amount: service,\n      discount_amount: discount,\n      total_amount_paid: paid,\n      outstanding_amount: outstanding,\n      method_of_payment: method,\n      item_description: desc,\n      total_qty: qty ? qty[0] : '',\n      service_category: category,\n      pickup_date: fmtDate(pd),\n      how_heard: clean(r.how_heard),\n    },\n  };\n});"
+      },
+      "id": "60ed446f-13d1-4763-a7cf-4fea68cc662d",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1622905966,
+          "mode": "list",
+          "cachedResultName": "STAGING DATA",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1622905966"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DATE": "={{ $json.date }}",
+            "INVOICE ID": "={{ $json.invoice_id }}",
+            "NAME": "={{ $json.name }}",
+            " PHONE NUMBER": "={{ $json.phone_number }}",
+            "EMAIL ADDRESS": "={{ $json.email_address }}",
+            "HOME ADDRESS": "={{ $json.home_address }}",
+            "SERVICE AMOUNT ": "={{ $json.service_amount }}",
+            "TOTAL AMOUNT PAID": "={{ $json.total_amount_paid }}",
+            "DISCOUNT AMOUNT": "={{ $json.discount_amount }}",
+            "OUTSTANDING AMOUNT": "={{ $json.outstanding_amount }}",
+            "METHOD OF PAYMENT": "={{ $json.method_of_payment }}",
+            "ITEM DESCRIPTION": "={{ $json.item_description }}",
+            "TOTAL QTY (ITEM)": "={{ $json.total_qty }}",
+            "SERVICE CATAGORY": "={{ $json.service_category }}",
+            "PICKUP DATE": "={{ $json.pickup_date }}",
+            "HOW DID YOU  HEAR ABOUT US": "={{ $json.how_heard }}",
+            "SOCIAL MEDIA HANDLE": "={{ $json.instagram_handle}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " PHONE NUMBER",
+              "displayName": " PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOCIAL MEDIA HANDLE",
+              "displayName": "SOCIAL MEDIA HANDLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOCIALS MEDIA PLATFORM",
+              "displayName": "SOCIALS MEDIA PLATFORM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SERVICE AMOUNT ",
+              "displayName": "SERVICE AMOUNT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DELIVERY AMOUNT",
+              "displayName": "DELIVERY AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TOTAL AMOUNT PAID",
+              "displayName": "TOTAL AMOUNT PAID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OUTSTANDING AMOUNT",
+              "displayName": "OUTSTANDING AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DISCOUNT AMOUNT",
+              "displayName": "DISCOUNT AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "METHOD OF PAYMENT",
+              "displayName": "METHOD OF PAYMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PAYMENT STATUS",
+              "displayName": "PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ITEM DESCRIPTION",
+              "displayName": "ITEM DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL QTY (ITEM)",
+              "displayName": "TOTAL QTY (ITEM)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SERVICE CATAGORY",
+              "displayName": "SERVICE CATAGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FULL & PART  RESTORATION",
+              "displayName": "FULL & PART  RESTORATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "METALIC",
+              "displayName": "METALIC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CHAMELEON",
+              "displayName": "CHAMELEON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SPA TREATMENT",
+              "displayName": "SPA TREATMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "INNER MARCO",
+              "displayName": "INNER MARCO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FLOOR LEATHER CHANGE",
+              "displayName": "FLOOR LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PADDING",
+              "displayName": "PADDING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ADJUSTMENT",
+              "displayName": "ADJUSTMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REPAIRS",
+              "displayName": "REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "GLUEING",
+              "displayName": "GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ELASTIC CHANGE",
+              "displayName": "ELASTIC CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HANDLE CHANGE",
+              "displayName": "HANDLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP CHANGE",
+              "displayName": "ZIP CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP HEAD",
+              "displayName": "ZIP HEAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EXPANSION ",
+              "displayName": "EXPANSION ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HEEL CAP &  HEEL REPLACEMENT",
+              "displayName": "HEEL CAP &  HEEL REPLACEMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CLEANING",
+              "displayName": "CLEANING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FULL & HALF SOLE CHANGE",
+              "displayName": "FULL & HALF SOLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HEEL REPAIR",
+              "displayName": "HEEL REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "STRAP FIXING",
+              "displayName": "STRAP FIXING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTO MOBILE SPA",
+              "displayName": "AUTO MOBILE SPA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTOMOBILE ",
+              "displayName": "AUTOMOBILE ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTOMOBILE REPAIRS",
+              "displayName": "AUTOMOBILE REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT GLUEING",
+              "displayName": "BELT GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TOE REPAIR",
+              "displayName": "TOE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LEATHER CHANGE",
+              "displayName": "LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SOFA",
+              "displayName": "SOFA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT",
+              "displayName": "BELT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "WATCH REPAIR",
+              "displayName": "WATCH REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP REPAIR",
+              "displayName": "ZIP REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HANDLE REPAIR",
+              "displayName": "HANDLE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REDUCTION",
+              "displayName": "REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT REDUCTION",
+              "displayName": "BELT REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT REPAIR",
+              "displayName": "BELT REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HOME FURNITURE",
+              "displayName": "HOME FURNITURE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "METAL SPRAY",
+              "displayName": "METAL SPRAY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "DELIVERY OPTION",
+              "displayName": "DELIVERY OPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "STATUS OF TASK",
+              "displayName": "STATUS OF TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ITEM SHELVE NO",
+              "displayName": "ITEM SHELVE NO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PICKUP DATE",
+              "displayName": "PICKUP DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PICK-UP STATUS",
+              "displayName": "PICK-UP STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HOW DID YOU  HEAR ABOUT US",
+              "displayName": "HOW DID YOU  HEAR ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NOTES",
+              "displayName": "NOTES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REVIEWS",
+              "displayName": "REVIEWS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MOVE STATUS",
+              "displayName": "MOVE STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d7d43bd2-6c83-49c7-94b8-687d5fa4b92c",
+      "name": "Append to production sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2752,
+        256
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ov8ede8Ea9rBegSl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download image').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1oft0XE1pGhac6S8i2qcsOK9EPTXUaLXy",
+          "mode": "list",
+          "cachedResultName": "PROCESSED- PICK UP",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1oft0XE1pGhac6S8i2qcsOK9EPTXUaLXy"
+        }
+      },
+      "id": "05b9200e-5a95-4781-9fd4-cba9bce5e6bd",
+      "name": "Move file to finished/resolved folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3008,
+        272
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "d8ymOnoEhuPOoFxk",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "604f30c5-8b6e-4f8c-9989-48fc2e702886",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3232,
+        400
+      ],
+      "webhookId": "bb4b6afc-ca02-4201-a3a7-dc1d9c81c2a1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e493d732-52fe-47a0-bb41-c700dad021b5",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "##Download file to get binary data\n**first extracted image**\n1ONNS9gMihJwq8tY7h8OOR-Eig9Or6XVP ",
+        "height": 208,
+        "width": 352
+      },
+      "id": "11c384da-c22d-4564-862b-2996fecf5666",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## deduplicate\n#created a new folder for extracted image\n# Replace to finished folder with new folder name you have created\n**NOTE** move first extracted image id first (1ONNS9gMihJwq8tY7h8OOR-Eig9Or6XVP)",
+        "height": 528,
+        "width": 304,
+        "color": 3
+      },
+      "id": "d686a973-4795-4a7a-86ee-e16c90b3b5dd",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kp_YvktHnuzU6yIkO8a9JZmOJdmV3zapO7s0770DoMo",
+          "mode": "list",
+          "cachedResultName": "my pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kp_YvktHnuzU6yIkO8a9JZmOJdmV3zapO7s0770DoMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1821801952,
+          "mode": "list",
+          "cachedResultName": "Staging 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kp_YvktHnuzU6yIkO8a9JZmOJdmV3zapO7s0770DoMo/edit#gid=1821801952"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DATE": "={{ $json.date }}",
+            "INVOICE ID": "={{ $json.invoice_id }}",
+            "NAME": "={{ $json.name }}",
+            "SERVICE AMOUNT ": "={{ $json.service_amount }}",
+            "TOTAL AMOUNT PAID": "={{ $json.total_amount_paid }}",
+            "OUTSTANDING AMOUNT": "={{ $json.outstanding_amount }}",
+            "METHOD OF PAYMENT": "={{ $json.method_of_payment }}",
+            "ITEM DESCRIPTION": "={{ $json.item_description }}",
+            "TOTAL QTY (ITEM)": "={{ $json.total_qty }}",
+            "SERVICE CATAGORY": "={{ $json.service_category }}",
+            "DELIVERY OPTION": "={{ $json.delivery_option }}",
+            "PICKUP DATE": "={{ $json.pickup_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INVOICE ID",
+              "displayName": "INVOICE ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " PHONE NUMBER",
+              "displayName": " PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EMAIL ADDRESS",
+              "displayName": "EMAIL ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HOME ADDRESS",
+              "displayName": "HOME ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SERVICE AMOUNT ",
+              "displayName": "SERVICE AMOUNT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DELIVERY AMOUNT",
+              "displayName": "DELIVERY AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TOTAL AMOUNT PAID",
+              "displayName": "TOTAL AMOUNT PAID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OUTSTANDING AMOUNT",
+              "displayName": "OUTSTANDING AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "METHOD OF PAYMENT",
+              "displayName": "METHOD OF PAYMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PAYMENT STATUS",
+              "displayName": "PAYMENT STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ITEM DESCRIPTION",
+              "displayName": "ITEM DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL QTY (ITEM)",
+              "displayName": "TOTAL QTY (ITEM)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SERVICE CATAGORY",
+              "displayName": "SERVICE CATAGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FULL & PART  RESTORATION",
+              "displayName": "FULL & PART  RESTORATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "METALIC",
+              "displayName": "METALIC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CHAMELEON",
+              "displayName": "CHAMELEON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "DELUXE",
+              "displayName": "DELUXE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SPA TREATMENT",
+              "displayName": "SPA TREATMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "INNER MARCO",
+              "displayName": "INNER MARCO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FLOOR LEATHER CHANGE",
+              "displayName": "FLOOR LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PADDING",
+              "displayName": "PADDING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ADJUSTMENT",
+              "displayName": "ADJUSTMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REPAIRS",
+              "displayName": "REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "GLUEING",
+              "displayName": "GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ELASTIC CHANGE",
+              "displayName": "ELASTIC CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HANDLE CHANGE",
+              "displayName": "HANDLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP CHANGE",
+              "displayName": "ZIP CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP HEAD",
+              "displayName": "ZIP HEAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EXPANSION ",
+              "displayName": "EXPANSION ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HEEL CAP &  HEEL REPLACEMENT",
+              "displayName": "HEEL CAP &  HEEL REPLACEMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CLEANING",
+              "displayName": "CLEANING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FULL & HALF SOLE CHANGE",
+              "displayName": "FULL & HALF SOLE CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HEEL REPAIR",
+              "displayName": "HEEL REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "STRAP FIXING",
+              "displayName": "STRAP FIXING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTO MOBILE SPA",
+              "displayName": "AUTO MOBILE SPA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTOMOBILE ",
+              "displayName": "AUTOMOBILE ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AUTOMOBILE REPAIRS",
+              "displayName": "AUTOMOBILE REPAIRS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT GLUEING",
+              "displayName": "BELT GLUEING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TOE REPAIR",
+              "displayName": "TOE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LEATHER CHANGE",
+              "displayName": "LEATHER CHANGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SOFA",
+              "displayName": "SOFA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT",
+              "displayName": "BELT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "WATCH REPAIR",
+              "displayName": "WATCH REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ZIP REPAIR",
+              "displayName": "ZIP REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HANDLE REPAIR",
+              "displayName": "HANDLE REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REDUCTION",
+              "displayName": "REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT REDUCTION",
+              "displayName": "BELT REDUCTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "BELT REPAIR",
+              "displayName": "BELT REPAIR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HOME FURNITURE",
+              "displayName": "HOME FURNITURE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "METAL SPRAY",
+              "displayName": "METAL SPRAY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "DELIVERY OPTION",
+              "displayName": "DELIVERY OPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS OF TASK",
+              "displayName": "STATUS OF TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PICKUP DATE",
+              "displayName": "PICKUP DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PICK-UP STATUS",
+              "displayName": "PICK-UP STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HOW DID YOU  HEAR ABOUT US",
+              "displayName": "HOW DID YOU  HEAR ABOUT US",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "07994d39-a052-434d-9df4-a33e5fa350e1",
+      "name": "Append row demo sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2688,
+        80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ov8ede8Ea9rBegSl",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## extract from image using gemma 4\n**LIMIT** \n30 RPM\n10K RPD\n\n**suggested error** \nOn error notify you or pass down to a fallback modelfor extraction",
+        "height": 336,
+        "width": 608,
+        "color": 3
+      },
+      "id": "2ebf7edc-bbf8-4c38-abe3-9d0006a2123e",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "0cbbda5c-441d-484a-810b-2190a79ad1a3",
+      "name": "Analyze image",
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        576
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Proposed image extractor:**Ollama Local Model** \n**Requirement:**\n* this is based on system spec and downloaded model\n\n**API**\n* When using Ollama behind a proxy with authentication (such as Open WebUI), provide the Bearer token/API key here. This is not required for the default Ollama installation",
+        "height": 240,
+        "width": 560,
+        "color": 5
+      },
+      "id": "d15b685a-10d0-430b-8c61-068362feaedc",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tracffic \non schdule get 20 files id, send through loop for batch processing 1per batch\nWatch for Invoice on drive\n\n\n\n* schedule trigger runs  every day at 9am, 10am, 11am &1pm\n*search drive for sales transaction images\n*get ids and passes through for processing\n* only unprocessed images live here to avoid duplicate processing.\n* email to notify when no files found on the drive **note** set up \"To\" in email",
+        "height": 709.5781339256318,
+        "width": 1028,
+        "color": 7
+      },
+      "id": "a6b1f303-4744-42a7-83a2-4c01afaf2a7e",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "limit": 20,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1dYO_2TcFurBuAAKwSMbUV7PrUEHbmu3x",
+            "mode": "list",
+            "cachedResultName": "PICK UP ",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1dYO_2TcFurBuAAKwSMbUV7PrUEHbmu3x"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "id": "6342ccd9-db29-4841-97d5-c2fed7cd73cd",
+      "name": "data updated",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        448
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "d8ymOnoEhuPOoFxk",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "e0841ddd-8579-4f97-b026-cdb6d3c0fc9c",
+      "name": "Download image",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1152,
+        272
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 700,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "d8ymOnoEhuPOoFxk",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "data updated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Apply Data Extraction Rules1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Data Extraction Rules1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Apply Data Extraction Rules1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append to production sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to production sheet": {
+      "main": [
+        [
+          {
+            "node": "Move file to finished/resolved folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file to finished/resolved folder": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data updated": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download image": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Lagos",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-11-08T21:00:36.011+01:00",
+          "Readable date": "November 8th 2026, 9:00:36 pm",
+          "Readable time": "9:00:36 pm",
+          "Day of week": "Sunday",
+          "Year": "2026",
+          "Month": "November",
+          "Day of month": "08",
+          "Hour": "21",
+          "Minute": "00",
+          "Second": "36",
+          "Timezone": "Africa/Lagos (UTC+01:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "uIUaArIJS6opL0I1",
+      "projectId": "ivB3L5yjRIFJ3pLn",
+      "createdAt": "2026-10-18T17:08:19.278Z",
+      "updatedAt": "2026-10-18T17:08:19.278Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

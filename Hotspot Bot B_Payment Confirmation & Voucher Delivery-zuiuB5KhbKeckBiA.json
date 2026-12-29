@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-08T20:23:50.713Z",
-  "createdAt": "2026-08-08T19:58:05.899Z",
   "id": "zuiuB5KhbKeckBiA",
   "name": "Hotspot Bot B_Payment Confirmation & Voucher Delivery",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-08T19:58:05.899Z",
+  "updatedAt": "2026-08-08T20:23:50.713Z",
   "isArchived": false,
+  "versionId": "40f5079b-6609-41a8-bbbb-8f159e946d73",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -585,30 +588,28 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
     "binaryMode": "separate"
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp",
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "40f5079b-6609-41a8-bbbb-8f159e946d73",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-08T19:58:05.899Z",
-      "createdAt": "2026-08-08T19:58:05.899Z",
       "role": "workflow:owner",
       "workflowId": "zuiuB5KhbKeckBiA",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-08T19:58:05.899Z",
+      "updatedAt": "2026-08-08T19:58:05.899Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

@@ -1,34 +1,35 @@
 {
-  "updatedAt": "2026-08-05T19:21:52.484Z",
-  "createdAt": "2026-08-05T19:21:28.661Z",
   "id": "5oA8MnrjoNYd6E2N",
   "name": "Lead Mgt",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-05T19:21:28.661Z",
+  "updatedAt": "2026-08-05T19:21:52.484Z",
   "isArchived": true,
+  "versionId": "f0c53738-9514-4246-bfd0-42bf0c6fb354",
+  "triggerCount": 0,
   "nodes": [],
   "connections": {},
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "f0c53738-9514-4246-bfd0-42bf0c6fb354",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-05T19:21:28.661Z",
-      "createdAt": "2026-08-05T19:21:28.661Z",
       "role": "workflow:owner",
       "workflowId": "5oA8MnrjoNYd6E2N",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-05T19:21:28.661Z",
+      "updatedAt": "2026-08-05T19:21:28.661Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

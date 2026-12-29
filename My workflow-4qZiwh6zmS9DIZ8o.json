@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-06-24T13:00:19.985Z",
-  "createdAt": "2026-06-20T15:12:58.216Z",
   "id": "4qZiwh6zmS9DIZ8o",
   "name": "My workflow",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-20T15:12:58.216Z",
+  "updatedAt": "2026-06-24T13:00:19.985Z",
   "isArchived": false,
+  "versionId": "3d83eadd-249e-439c-8eba-0b2e9dca0b2c",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -77,26 +80,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "3d83eadd-249e-439c-8eba-0b2e9dca0b2c",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-06-20T15:12:58.216Z",
-      "createdAt": "2026-06-20T15:12:58.216Z",
       "role": "workflow:owner",
       "workflowId": "4qZiwh6zmS9DIZ8o",
-      "projectId": "PfoaOEcVESuaMjLZ"
+      "projectId": "PfoaOEcVESuaMjLZ",
+      "createdAt": "2026-06-20T15:12:58.216Z",
+      "updatedAt": "2026-06-20T15:12:58.216Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

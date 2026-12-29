@@ -1,0 +1,87 @@
+{
+  "id": "ndYddM3x4bi9gM9Y",
+  "name": "production error",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-09T20:15:05.871Z",
+  "updatedAt": "2026-09-11T20:12:18.655Z",
+  "isArchived": true,
+  "versionId": "419cc845-6fb2-4f83-a9d5-f7a3ceedfd31",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6815001a-71ae-440a-a278-35eb5ce9c928",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ",
+          "mode": "list",
+          "cachedResultName": "Market content creation ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 681493539,
+          "mode": "list",
+          "cachedResultName": "Spark bot post tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lJSVqF06-e7GbC1L-ufhp-EvJCC_V8wcv1eQYsgACwQ/edit#gid=681493539"
+        },
+        "numberToDelete": 40
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9a2cb119-2b93-4e16-8254-b71acd0690c7",
+      "name": "Delete rows or columns from sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mAWAkTTiGby4AihA",
+          "name": "Light opara"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "ndYddM3x4bi9gM9Y",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-09T20:15:05.871Z",
+      "updatedAt": "2026-09-09T20:15:05.871Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

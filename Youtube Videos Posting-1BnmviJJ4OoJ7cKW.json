@@ -1,34 +1,35 @@
 {
-  "updatedAt": "2026-08-07T08:01:47.170Z",
-  "createdAt": "2026-08-07T07:50:54.758Z",
   "id": "1BnmviJJ4OoJ7cKW",
   "name": "Youtube Videos Posting",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-07T07:50:54.758Z",
+  "updatedAt": "2026-08-07T08:01:47.170Z",
   "isArchived": true,
+  "versionId": "66a34d70-5e22-4985-a4ce-9172d87e4afd",
+  "triggerCount": 0,
   "nodes": [],
   "connections": {},
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "66a34d70-5e22-4985-a4ce-9172d87e4afd",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-07T07:50:54.758Z",
-      "createdAt": "2026-08-07T07:50:54.758Z",
       "role": "workflow:owner",
       "workflowId": "1BnmviJJ4OoJ7cKW",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-07T07:50:54.758Z",
+      "updatedAt": "2026-08-07T07:50:54.758Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

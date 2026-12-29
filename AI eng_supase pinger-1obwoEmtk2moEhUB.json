@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-06-16T20:18:07.550Z",
-  "createdAt": "2026-05-25T10:12:11.859Z",
   "id": "1obwoEmtk2moEhUB",
   "name": "AI eng_supase pinger",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-05-25T10:12:11.859Z",
+  "updatedAt": "2026-06-16T20:18:07.550Z",
   "isArchived": false,
+  "versionId": "42be72dd-f9b9-47dc-b50a-694e167398e4",
+  "triggerCount": 1,
   "nodes": [
     {
       "parameters": {
@@ -59,6 +62,7 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
@@ -69,9 +73,6 @@
         165
       ]
     }
-  },
-  "meta": {
-    "templateCredsSetupCompleted": true
   },
   "pinData": {
     "Schedule Trigger": [
@@ -95,18 +96,18 @@
       }
     ]
   },
-  "versionId": "42be72dd-f9b9-47dc-b50a-694e167398e4",
-  "activeVersionId": null,
-  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-05-25T10:12:11.859Z",
-      "createdAt": "2026-05-25T10:12:11.859Z",
       "role": "workflow:owner",
       "workflowId": "1obwoEmtk2moEhUB",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-05-25T10:12:11.859Z",
+      "updatedAt": "2026-05-25T10:12:11.859Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

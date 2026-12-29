@@ -1,0 +1,146 @@
+{
+  "id": "7JCQ28aWwBlwbWxR",
+  "name": "UPDATES",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-10-25T20:25:27.991Z",
+  "updatedAt": "2026-10-25T20:25:51.690Z",
+  "isArchived": false,
+  "versionId": "a5d3da86-f66f-4b87-a7f8-6e9e3575af41",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1201294808,
+          "mode": "list",
+          "cachedResultName": "TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1201294808"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb4ef270-bc4b-4914-b763-bca357d0dee8",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "PIJRJfxY63EqcHEj",
+          "name": "Lightleo sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw",
+          "mode": "list",
+          "cachedResultName": "LEATHERSPA DATABASE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1201294808,
+          "mode": "list",
+          "cachedResultName": "TRANSACTIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ios2pDPx10NAKNHYtJ2z_Oj0pYuT8HlThPA4jUnXvSw/edit#gid=1201294808"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f10faa2f-609f-4f15-bb3a-1bed1493ab15",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ov8ede8Ea9rBegSl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ================= SETTINGS =================\nconst TIERS = [\n  { min: 10, name: 'VIP Client' },\n  { min: 5,  name: 'Loyal Client' },\n  { min: 3,  name: 'Repeat Client' },\n  { min: 2,  name: 'Returning Client' },\n  { min: 1,  name: 'New Client' },\n];\nconst TOP_SERVICES = 3;                                      // how many frequent services to list\nconst EXCLUDE_FROM_FREQUENT = ['FULL & PART RESTORATION'];   // ticked on almost every row, so it would always win\n\n// ================= SERVICE LIST =================\n// [exact column name, label to show, fixed category or null]\n// null = Milan/Monaco is taken from that row's SERVICE CATAGORY\nconst SERVICES = [\n  ['EXPANSION', 'Expansion', 'Milan'],\n  ['REDUCTION', 'Reduction', 'Milan'],\n  ['PADDING', 'Padding', 'Milan'],\n  ['HEEL CAP & HEEL REPLACEMENT', 'Heel Cap & Heel Replacement', 'Milan'],\n  ['FULL & HALF SOLE CHANGE', 'Sole Change', 'Milan'],\n  ['HEEL REPAIR', 'Heel Repair', 'Milan'],\n  ['TOE REPAIR', 'Toe Repair', 'Milan'],\n  ['BELT', 'Belt', 'Monaco'],\n  ['BELT GLUEING', 'Belt Glueing', 'Monaco'],\n  ['BELT REDUCTION', 'Belt Reduction', 'Monaco'],\n  ['BELT REPAIR', 'Belt Repair', 'Monaco'],\n  ['SOFA', 'Sofa', 'Monaco'],\n  ['HOME FURNITURE', 'Home Furniture', 'Monaco'],\n  ['AUTOMOBILE', 'Automobile', 'Monaco'],\n  ['AUTOMOBILE REPAIRS', 'Automobile Repairs', 'Monaco'],\n  ['AUTO MOBILE SPA', 'Automobile Spa', 'Monaco'],\n  ['WATCH REPAIR', 'Watch Repair', 'Monaco'],\n  ['HANDLE CHANGE', 'Handle Change', 'Monaco'],\n  ['HANDLE REPAIR', 'Handle Repair', 'Monaco'],\n  ['ACCESSORIES', 'Accessories', 'Monaco'],\n  ['BAG SHAPPER', 'Bag Shapper', 'Monaco'],\n  ['METALIC', 'Metalic', null],\n  ['CHAMELEON', 'Chameleon', null],\n  ['DELUXE', 'Deluxe', null],\n  ['SPA TREATMENT', 'Spa', null],\n  ['INNER MARCO', 'Inner Marco', null],\n  ['FLOOR LEATHER CHANGE', 'Floor Leather Change', null],\n  ['LEATHER CHANGE', 'Leather Change', null],\n  ['ADJUSTMENT', 'Adjustment', null],\n  ['REPAIRS', 'Repair', null],\n  ['GLUEING', 'Glueing', null],\n  ['ELASTIC CHANGE', 'Elastic Change', null],\n  ['STRAP FIXING', 'Strap Fixing', null],\n  ['ZIP CHANGE', 'Zip Change', null],\n  ['ZIP HEAD', 'Zip Head', null],\n  ['ZIP REPAIR', 'Zip Repair', null],\n  ['CLEANING', 'Cleaning', null],\n  ['METAL SPRAY', 'Metal Spray', null],\n  ['FULL & PART RESTORATION', 'Restoration', null],\n];\n\n// ================= HELPERS =================\nconst MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];\nconst nk = k => {\n  const s = String(k).replace(/\\s+/g, ' ').trim().toUpperCase();\n  return s.startsWith('BAG SHAPPER') ? 'BAG SHAPPER' : s;\n};\nconst str = v => (v === null || v === undefined) ? '' : String(v).replace(/^'/, '').trim();\nconst isBlank = s => !s || /^(-+|n\\/?a|none|nil|null)$/i.test(s);\nconst truthy = v => v === true || /^(true|yes|1|✓|✔)$/i.test(String(v == null ? '' : v).trim());\nconst money = v => { const n = parseFloat(str(v).replace(/[^\\d.\\-]/g, '')); return isNaN(n) ? 0 : n; };\n\nconst phoneKeys = v => {\n  const out = [];\n  for (const part of str(v).split(/[\\/,;&]|\\band\\b/i)) {\n    let d = part.replace(/\\D/g, '');\n    if (d.startsWith('234') && d.length >= 13) d = d.slice(3);\n    if (d.length >= 10) out.push(d.slice(-10));\n  }\n  return out;\n};\nconst phoneShow = v => {\n  const raw = str(v).split(/[\\/,;&]|\\band\\b/i)[0].replace(/[^\\d+]/g, '');\n  if (raw.startsWith('+') && !raw.startsWith('+234')) return raw;   // foreign number: keep as written\n  const k = phoneKeys(v)[0];\n  return k ? '0' + k : raw;                                         // Nigerian number -> 0XXXXXXXXXX\n};\nconst emailKey = v => { const s = str(v).toLowerCase().replace(/\\s+/g, ''); return /@/.test(s) ? s : ''; };\nconst handleKey = v => {\n  let s = str(v).toLowerCase().replace(/^https?:\\/\\/(www\\.)?(instagram\\.com|twitter\\.com|x\\.com|facebook\\.com)\\//, '')\n                .replace(/[\\/?].*$/, '').replace(/^@/, '').replace(/\\s+/g, '');\n  return (isBlank(s) || s.length < 3) ? '' : s;\n};\nconst addrKey = v => { const s = str(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return s.length >= 12 ? s : ''; };\nconst TITLES = new Set(['mr','mrs','ms','miss','dr','chief','engr','barr','pastor','alhaji','alhaja','prof','sir','madam','mal','hon','arc','capt','rev']);\nconst nameTokens = v => str(v).toLowerCase().replace(/[^a-z\\s]/g, ' ').split(/\\s+/).filter(t => t.length >= 3 && !TITLES.has(t));\nconst nameKey = v => nameTokens(v).join(' ');\n\nconst parseDate = v => {\n  const s = str(v);\n  if (!s) return null;\n  let d, m, y;\n  if (/^\\d{5}(\\.\\d+)?$/.test(s)) {                       // Google Sheets serial number\n    const dt = new Date(Math.round((parseFloat(s) - 25569) * 86400000));\n    return { ts: Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()) };\n  }\n  let mt = s.match(/^(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{1,2})\\s*[\\/.\\-]\\s*(\\d{2,4})/);\n  if (mt) { d = +mt[1]; m = +mt[2]; y = +mt[3]; if (y < 100) y += 2000; }\n  else if ((mt = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }\n  else {\n    const t = Date.parse(s);\n    if (isNaN(t)) return null;\n    const dt = new Date(t);\n    return { ts: Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) };\n  }\n  if (m < 1 || m > 12 || d < 1 || d > 31) return null;\n  return { ts: Date.UTC(y, m - 1, d) };\n};\nconst fmt = ts => { const dt = new Date(ts); return MON[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear(); };\nconst catOf = r => {\n  const s = str(r['SERVICE CATAGORY'] || r['SERVICE CATEGORY']).toLowerCase();\n  const milan = /mil+[ai]+n/.test(s), monaco = /monaco/.test(s);\n  return milan && monaco ? 'Monaco/Milan' : milan ? 'Milan' : monaco ? 'Monaco' : '';\n};\n\n// ================= 1. READ + CLEAN ROWS =================\nconst rows = [];\nfor (const it of $input.all()) {\n  const r = {};\n  for (const [k, v] of Object.entries(it.json)) r[nk(k)] = v;\n  const date = parseDate(r['DATE']);\n  const name = str(r['NAME']).replace(/\\s+/g, ' ');\n  const hasAny = name || str(r['PHONE NUMBER']) || str(r['EMAIL ADDRESS']) || str(r['TOTAL AMOUNT PAID']);\n  if (!hasAny) continue;                                // skip empty rows\n  rows.push({\n    r, ts: date ? date.ts : null, name,\n    phones: phoneKeys(r['PHONE NUMBER']), email: emailKey(r['EMAIL ADDRESS']),\n    handle: handleKey(r['INSTAGRAM HANDLE']), addr: addrKey(r['HOME ADDRESS']),\n    tokens: nameTokens(name), nkey: nameKey(name),\n  });\n}\n\n// ================= 2. GROUP ROWS INTO CLIENTS =================\nconst parent = rows.map((_, i) => i);\nconst find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\nconst strong = row => [...row.phones.map(p => 'p:' + p), row.email && 'e:' + row.email, row.handle && 'h:' + row.handle].filter(Boolean);\n\n// pass 1: same phone / email / social handle = same client\nconst seen = new Map();\nrows.forEach((row, i) => {\n  for (const k of strong(row)) { if (seen.has(k)) union(i, seen.get(k)); else seen.set(k, i); }\n});\n// pass 2: same home address AND at least one shared word in the name\n{\n  const byAddr = new Map();\n  rows.forEach((row, i) => {\n    if (!row.addr) return;\n    const list = byAddr.get(row.addr) || [];\n    for (const j of list) if (row.tokens.some(t => rows[j].tokens.includes(t))) union(i, j);\n    list.push(i); byAddr.set(row.addr, list);\n  });\n}\n// pass 3: the same full name (two or more words) = same client\nconst byFullName = new Map();\nrows.forEach((row, i) => {\n  if (row.tokens.length < 2) return;\n  if (byFullName.has(row.nkey)) union(i, byFullName.get(row.nkey)); else byFullName.set(row.nkey, i);\n});\n// pass 4: rows with no phone/email/handle -> attach by name, only when that name points to exactly one client\nconst rootsByName = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length && row.nkey) {\n    const set = rootsByName.get(row.nkey) || new Set(); set.add(find(i)); rootsByName.set(row.nkey, set);\n  }\n});\nconst nameOnly = new Map();\nrows.forEach((row, i) => {\n  if (strong(row).length || !row.nkey) return;\n  const roots = rootsByName.get(row.nkey);\n  if (roots && roots.size === 1) { union(i, [...roots][0]); return; }\n  if (nameOnly.has(row.nkey)) union(i, nameOnly.get(row.nkey)); else nameOnly.set(row.nkey, i);\n});\n\nconst clusters = new Map();\nrows.forEach((row, i) => { const k = find(i); (clusters.get(k) || clusters.set(k, []).get(k)).push(row); });\n\n// ================= 3. BUILD ONE OVERVIEW ROW PER CLIENT =================\nconst out = [];\nfor (const list of clusters.values()) {\n  list.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity));\n\n  // purchase dates = the different dates this client has a transaction on\n  const purchaseDates = new Set();\n  const countedRows = [];\n  for (const row of list) {\n    if (row.ts === null) continue;\n    purchaseDates.add(row.ts);\n    countedRows.push(row);\n  }\n  const dates = [...purchaseDates].sort((a, b) => a - b);\n  const n = dates.length;\n\n  // total spent\n  const total = list.reduce((s, row) => s + money(row.r['TOTAL AMOUNT PAID']), 0);\n\n  // latest non-blank value helper (newest row first)\n  const newest = [...list].reverse();\n  const latest = fn => { for (const row of newest) { const v = fn(row); if (v) return v; } return ''; };\n\n  // frequent services (each service counted once per purchase date)\n  const svc = new Map();\n  for (const row of countedRows) {\n    const cat = catOf(row.r);\n    for (const [col, label, fixed] of SERVICES) {\n      if (EXCLUDE_FROM_FREQUENT.includes(col)) continue;\n      if (!truthy(row.r[col])) continue;\n      const prefix = fixed || cat;\n      const name = prefix ? prefix + ' - ' + label : label;\n      const set = svc.get(name) || new Set(); set.add(row.ts); svc.set(name, set);\n    }\n  }\n  const frequent = [...svc.entries()]\n    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))\n    .slice(0, TOP_SERVICES)\n    .map(([name]) => name)\n    .join(', ');\n\n  // customer type\n  let type = '';\n  if (n > 0) {\n    type = TIERS.find(t => n >= t.min)?.name || '';\n  }\n\n  out.push({\n    sortTs: n ? dates[0] : Infinity,\n    json: {\n      'NO': 0,\n      'NAME': latest(r => r.name),\n      'PHONE NUMBER': latest(r => phoneShow(r.r['PHONE NUMBER'])),\n      'EMAIL ADDRESS': latest(r => str(r.r['EMAIL ADDRESS'])),\n      'HOME ADDRESS': latest(r => str(r.r['HOME ADDRESS'])),\n      'FIRST TOUCH': n >= 1 ? fmt(dates[0]) : '',\n      'SECOND TOUCH': n >= 2 ? fmt(dates[1]) : '',\n      'LAST TOUCH': n >= 1 ? fmt(dates[n - 1]) : '',\n      'TOTAL TOUCH': n,\n      'CUSTOMER TYPES': type,\n      'TOTAL AMOUNT SPENT': Math.round(total * 100) / 100,\n      'CUSTOMERS FREQUENT SERVICES': frequent,\n      'DELIVERY STATUS': latest(r => str(r.r['PICK-UP STATUS'])) || latest(r => str(r.r['STATUS OF TASK'])),\n      'FEEDBACK': latest(r => str(r.r['REVIEWS'])),\n    },\n  });\n}\nout.sort((a, b) => a.sortTs - b.sortTs || String(a.json.NAME).localeCompare(String(b.json.NAME)));\nout.forEach((o, i) => { o.json['NO'] = i + 1; });\nreturn out.map(o => ({ json: o.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "fff84066-dae6-4c4e-82df-f03389d28b58",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "7JCQ28aWwBlwbWxR",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-10-25T20:25:27.991Z",
+      "updatedAt": "2026-10-25T20:25:27.991Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

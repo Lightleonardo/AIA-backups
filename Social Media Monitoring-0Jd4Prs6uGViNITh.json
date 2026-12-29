@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-06-24T12:59:57.462Z",
-  "createdAt": "2026-06-09T23:47:11.329Z",
   "id": "0Jd4Prs6uGViNITh",
   "name": "Social Media Monitoring",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-09T23:47:11.329Z",
+  "updatedAt": "2026-06-24T12:59:57.462Z",
   "isArchived": false,
+  "versionId": "d884ead0-d07d-477b-ac9a-d87372d4c210",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -446,25 +449,23 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "d884ead0-d07d-477b-ac9a-d87372d4c210",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-06-09T23:47:11.329Z",
-      "createdAt": "2026-06-09T23:47:11.329Z",
       "role": "workflow:owner",
       "workflowId": "0Jd4Prs6uGViNITh",
-      "projectId": "PfoaOEcVESuaMjLZ"
+      "projectId": "PfoaOEcVESuaMjLZ",
+      "createdAt": "2026-06-09T23:47:11.329Z",
+      "updatedAt": "2026-06-09T23:47:11.329Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

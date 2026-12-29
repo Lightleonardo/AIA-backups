@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-07T07:48:51.388Z",
-  "createdAt": "2026-08-07T07:48:51.388Z",
   "id": "2xMVcJzjLegb7fMv",
   "name": "AI Story Generator",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-07T07:48:51.388Z",
+  "updatedAt": "2026-08-07T07:48:51.388Z",
   "isArchived": false,
+  "versionId": "c361ee13-8c87-4189-a51a-bfe39df4a3de",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -431,26 +434,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "c361ee13-8c87-4189-a51a-bfe39df4a3de",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-07T07:48:51.388Z",
-      "createdAt": "2026-08-07T07:48:51.388Z",
       "role": "workflow:owner",
       "workflowId": "2xMVcJzjLegb7fMv",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-07T07:48:51.388Z",
+      "updatedAt": "2026-08-07T07:48:51.388Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

@@ -1,0 +1,87 @@
+{
+  "id": "D7ZwAoULrW3V9Bro",
+  "name": "My workflow 6",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-04T14:12:52.854Z",
+  "updatedAt": "2026-09-04T14:16:38.807Z",
+  "isArchived": true,
+  "versionId": "37ec1bb9-345f-47a3-ae3c-771e86fa5b3a",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c4517a72-1a20-40cf-b523-282560d0ed4d",
+      "name": "When chat message received",
+      "webhookId": "f3ad756a-1c16-4563-a686-a184133b84d9"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ca6450cf-8ed0-4970-bf37-761b89db7207",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        128
+      ],
+      "id": "a743bf10-ddf4-46b1-8e09-a224c0a6c8fb",
+      "name": "On form submission",
+      "webhookId": "847191dd-c873-4baa-a530-97bab67aae71"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "D7ZwAoULrW3V9Bro",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-04T14:12:52.854Z",
+      "updatedAt": "2026-09-04T14:12:52.854Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

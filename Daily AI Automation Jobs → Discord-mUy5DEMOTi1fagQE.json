@@ -1,17 +1,25 @@
 {
-  "updatedAt": "2026-08-24T16:53:12.089Z",
-  "createdAt": "2026-08-21T18:07:13.916Z",
   "id": "mUy5DEMOTi1fagQE",
   "name": "Daily AI Automation Jobs → Discord",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-08-21T18:07:13.916Z",
+  "updatedAt": "2026-09-30T14:38:56.292Z",
   "isArchived": false,
+  "versionId": "234d6dd2-1040-4ec5-8c97-ed36d7ecaa45",
+  "triggerCount": 4,
   "nodes": [
     {
       "parameters": {
         "rule": {
           "interval": [
             {
-              "triggerAtHour": 8
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                3,
+                5
+              ]
             }
           ]
         }
@@ -22,152 +30,1062 @@
       "typeVersion": 1.3,
       "position": [
         240,
-        304
+        752
       ]
     },
     {
       "parameters": {
-        "url": "https://www.arbeitnow.com/api/job-board-api",
+        "batchSize": 3,
         "options": {}
       },
-      "id": "60a2cef5-a1f0-46ad-a997-25ed537689a6",
-      "name": "Fetch Jobs from Arbeitnow",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
+      "id": "34faa9fb-7647-4a2b-962e-aeac253beded",
+      "name": "Loop Through Companies",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
       "position": [
-        528,
-        304
+        688,
+        752
+      ],
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ATS }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "ashby",
+                    "id": "a39180d2-2946-4687-938c-ff0bc0053997"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ATS }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "greenhouse",
+                    "id": "d3c7b85f-cf3a-410a-9c3d-93b026661a7b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ATS }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "lever",
+                    "id": "1610c45f-5b1b-4d37-90de-46e5fd869807"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "6d45190a-6bbe-4554-b6a6-8f8ae1f87688",
+      "name": "Route by ATS",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://boards-api.greenhouse.io/v1/boards/{{ $json.Slug }}/jobs?content=true",
+        "options": {}
+      },
+      "id": "c6e9e45f-826c-4189-bee8-a807a8c2c723",
+      "name": "Fetch Greenhouse Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1136,
+        1024
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 2000
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json;\nconst jobs = Array.isArray(body && body.data) ? body.data : [];\nconst nowSec = Math.floor(Date.now() / 1000);\nconst cutoff = nowSec - 24 * 60 * 60;\nconst AI_KEYWORDS = /\\bai\\b|artificial intelligence|automation|machine learning|ml engineer|\\bllm\\b|\\bnlp\\b|generative ai/i;\nconst GERMAN_TITLE_MARKERS = /m\\/w\\/d/i;\nconst GERMAN_WORD_RE = /\\b(und|der|die|das|f\\u00fcr|mit|wir|sie)\\b/gi;\nfunction stripHtml(value) {\n  return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\\s+/g, ' ').trim();\n}\nfunction germanWordCount(text) {\n  const found = String(text || '').match(GERMAN_WORD_RE);\n  return found ? found.length : 0;\n}\nfunction toUnixSeconds(value) {\n  if (value === null || value === undefined) return 0;\n  if (typeof value === 'number') return value > 1e12 ? Math.floor(value / 1000) : Math.floor(value);\n  const parsed = Date.parse(String(value));\n  return Number.isNaN(parsed) ? 0 : Math.floor(parsed / 1000);\n}\nconst matched = [];\nfor (const job of jobs) {\n  if (!job || job.remote !== true) continue;\n  const rawCreated = job['created_at (unix timestamp seconds)'] !== undefined ? job['created_at (unix timestamp seconds)'] : job.created_at;\n  const createdSec = toUnixSeconds(rawCreated);\n  if (!createdSec || createdSec < cutoff) continue;\n  const title = String(job.title || '');\n  const tagText = Array.isArray(job.tags) ? job.tags.join(' ') : String(job.tags || '');\n  if (!AI_KEYWORDS.test(title) && !AI_KEYWORDS.test(tagText)) continue;\n  if (GERMAN_TITLE_MARKERS.test(title)) continue;\n  const cleanDescription = stripHtml(job.description);\n  if (germanWordCount(cleanDescription.slice(0, 1200)) >= 5) continue;\n  matched.push({ title: title, company: job.company_name || 'Unknown company', location: job.location || 'Remote', url: job.url || '', tags: Array.isArray(job.tags) ? job.tags.slice(0, 6).join(', ') : '', snippet: cleanDescription.slice(0, 100) });\n}\nif (matched.length === 0) {\n  return [{ json: { noJobs: true, checkedJobs: jobs.length } }];\n}\nreturn matched.map(function (job) { return { json: job }; });"
+        "jsCode": "const item = $input.first().json;\nconst jobs = Array.isArray(item.jobs) ? item.jobs : [];\nconst company = item.company || 'Unknown';\nconst slug = item.slug || '';\nfunction stripHtml(v) { return String(v||'').replace(/<[^>]*>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\\s+/g,' ').trim(); }\nreturn jobs.map(function(j) { return { json: { title: String(j.title||''), company: company, location: String((j.location&&j.location.name)||'Remote'), url: String(j.absolute_url||''), posted_at: String(j.updated_at||''), snippet: stripHtml(j.content||'').slice(0,500), ats: 'greenhouse', slug: slug } }; });"
       },
-      "id": "def48b35-a45d-4a4c-b3d1-7337aa1c2de2",
-      "name": "Filter: Remote + Last 24h + AI Keywords + English",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        800,
-        304
-      ]
-    },
-    {
-      "parameters": {
-        "maxItems": 5
-      },
-      "id": "d7915d8b-d937-4e64-988e-256c210b5c61",
-      "name": "Keep Top 5 Jobs",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        1088,
-        304
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const items = $input.all().map(function (item) { return item.json; });\nconst isNoJobs = items.length === 1 && items[0] && items[0].noJobs === true;\nconst embed = {\n  title: '\\ud83e\\udd16 AI Automation Jobs - Daily Digest',\n  color: 5814783,\n  footer: { text: 'Source: Arbeitnow' },\n  timestamp: new Date().toISOString()\n};\nif (isNoJobs) {\n  embed.description = 'No new remote AI/Automation jobs were posted in the last 24 hours. Check back tomorrow!';\n  embed.color = 15105570;\n} else {\n  embed.fields = items.map(function (job) {\n    const valueLines = ['**' + (job.company || 'Unknown company') + '** \\u00b7 ' + (job.location || 'Remote'), '[Apply](' + (job.url || '') + ')'];\n    if (job.snippet) valueLines.push('> ' + job.snippet);\n    return { name: job.title || 'Untitled role', value: valueLines.join('\\n'), inline: false };\n  });\n}\nreturn [{ json: { discordPayload: { username: 'Job Scout', embeds: [embed] }, jobCount: isNoJobs ? 0 : items.length } }];"
-      },
-      "id": "0ea05673-8524-4b56-96ef-f5e7e211bfeb",
-      "name": "Build Discord Embed Payload",
+      "id": "3288c34c-c5af-4540-ae8e-2c13e375b61e",
+      "name": "Normalize Greenhouse Jobs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1360,
-        304
-      ]
+        1024
+      ],
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "authentication": "webhook",
-        "content": "={{ JSON.stringify($json.discordPayload) }}",
+        "url": "=https://api.lever.co/v0/postings/{{ $json.Slug }}?mode=json",
         "options": {}
       },
-      "type": "n8n-nodes-base.discord",
-      "typeVersion": 2,
-      "position": [
-        1616,
-        304
-      ],
-      "id": "1a654265-1e4a-46c7-9339-0f3071839e2c",
-      "name": "send to job channel",
-      "webhookId": "f9c723ac-58c4-47c3-8469-7dc2fd1b483a",
-      "credentials": {
-        "discordWebhookApi": {
-          "id": "2yD6iJYs5cU49tUC",
-          "name": "job opps"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "url": "https://api.ashbyhq.com/posting-api/job-board/OpenAI?includeCompensation=true",
-        "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 5
-            }
-          }
-        }
-      },
+      "id": "7077f6ef-1f48-40cd-817a-2c8e66b3f559",
+      "name": "Fetch Lever Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        448,
-        112
+        1104,
+        1248
       ],
-      "id": "7edc7c98-4fcb-4ae7-a9c9-583c8cf1064d",
-      "name": "HTTP Request"
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "maxItems": 5
+        "jsCode": "const item = $input.first().json;\nconst jobs = Array.isArray(item) ? item : (Array.isArray(item.data) ? item.data : []);\nconst company = item.company || 'Unknown';\nconst slug = item.slug || '';\nreturn jobs.map(function(j) { const ms = typeof j.createdAt === 'number' ? j.createdAt : 0; return { json: { title: String(j.text||''), company: company, location: String((j.categories&&j.categories.location)||'Remote'), url: String(j.hostedUrl||''), posted_at: ms ? new Date(ms).toISOString() : '', snippet: String(j.descriptionPlain||'').slice(0,500), ats: 'lever', slug: slug } }; });"
       },
-      "id": "7ec06945-5adf-43b0-bb69-592ab0c74c9d",
-      "name": "Keep Top 5 Jobs1",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
+      "id": "3d9ed03b-aec0-49e1-8cc1-673c4fbd0158",
+      "name": "Normalize Lever Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        912,
-        112
+        1328,
+        1248
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "=https://api.ashbyhq.com/posting-api/job-board/{{ $json.Slug }}?includeCompensation=true",
+        "options": {}
+      },
+      "id": "abaaddf8-c40f-4833-ab88-d172522f01c5",
+      "name": "Fetch Ashby Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1104,
+        768
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst jobs = Array.isArray(item.jobs) ? item.jobs : [];\nconst company = item.company || 'Unknown';\nconst slug = item.slug || '';\nreturn jobs.map(function(j) { return { json: { title: String(j.title||''), company: company, location: String(j.locationName||'Remote'), url: String(j.jobUrl||''), posted_at: String(j.publishedAt||''), snippet: String(j.descriptionPlain||'').slice(0,500), ats: 'ashby', slug: slug, is_remote: j.isRemote === true } }; });"
+      },
+      "id": "9caa972c-5e1e-4bc3-b090-28b3399d1449",
+      "name": "Normalize Ashby Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        768
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(function(i) { return i.json; });\nconst nowMs = Date.now();\nconst cutoffMs = nowMs - 24 * 60 * 60 * 1000;\nconst AI_KEYWORDS = /\\bai\\b|artificial intelligence|automation|machine learning|ml engineer|\\bllm\\b|\\bnlp\\b|generative ai|n8n|langchain|make|zapier|workflow|operation|rag|vector|embedding|agent/i;\nconst GERMAN_TITLE = /m\\/w\\/d/i;\nconst GERMAN_WORDS = /\\b(und|der|die|das|f\\u00fcr|mit|wir|sie)\\b/gi;\nconst seen = new Set();\nconst matched = [];\nfor (const job of items) {\n  if (!job || !job.url) continue;\n  if (seen.has(job.url)) continue;\n  seen.add(job.url);\n  const postedMs = job.posted_at ? Date.parse(job.posted_at) : 0;\n  if (!postedMs || postedMs < cutoffMs) continue;\n  const title = String(job.title || '');\n  if (!AI_KEYWORDS.test(title) && !AI_KEYWORDS.test(String(job.snippet || ''))) continue;\n  if (GERMAN_TITLE.test(title)) continue;\n  const germanMatches = String(job.snippet || '').match(GERMAN_WORDS);\n  if (germanMatches && germanMatches.length >= 5) continue;\n  matched.push(job);\n}\nif (matched.length === 0) { return [{ json: { noJobs: true, checkedCount: items.length } }]; }\nmatched.sort(function(a, b) { return Date.parse(b.posted_at) - Date.parse(a.posted_at); });\nreturn matched.map(function(job) { return { json: job }; });"
+      },
+      "id": "682e4bfd-70ae-4edf-ada3-3fe558bdb779",
+      "name": "Filter: AI + Remote + 24h + Dedup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        992
       ]
     },
     {
       "parameters": {
-        "authentication": "webhook",
-        "content": "={{ JSON.stringify($json.discordPayload) }}",
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.noJobs }}",
+              "operator": {
+                "operation": "notEquals",
+                "type": "string"
+              },
+              "rightValue": "true",
+              "id": "c7d3790c-90e8-4672-93f9-f482801d3f34"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "0222e858-acea-42b0-9c19-62aa7fb50863",
+      "name": "Any Jobs Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const embed = { title: '\\ud83e\\udd16 AI Automation Jobs \\u2014 Daily Digest', description: 'No new remote AI/Automation jobs were posted in the last 24 hours across our watchlist companies. Check back tomorrow!', color: 15105570, footer: { text: 'Sources: Greenhouse \\u00b7 Lever \\u00b7 Ashby' }, timestamp: new Date().toISOString() };\nreturn [{ json: { embedJson: JSON.stringify(embed), jobCount: 0 } }];"
+      },
+      "id": "c246545b-52a5-448b-87eb-310d8000cb37",
+      "name": "Build Embed — No Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2352,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Daily AI Automation Jobs → Discord\n\nRuns daily at 08:00 WAT. Reads company watchlist from data table (columns: Company, ATS, Slug). Loops through each company, routes to Greenhouse / Lever / Ashby, fetches and normalizes to a common schema. Filters: AI keywords, remote, last 24h, English, deduped by URL, sorted by recency. Top 5 sent as Discord embed. Zero-match days send a no-jobs notice.",
+        "height": 884,
+        "width": 3220,
+        "color": 4
+      },
+      "id": "715a6860-a4f4-4d21-ad3e-7da4d90b08d1",
+      "name": "Workflow Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Keg1tBCGLvgDPAB5",
+          "mode": "list",
+          "cachedResultName": "AI Jobs Watchlist",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/Keg1tBCGLvgDPAB5"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        752
+      ],
+      "id": "158dd3f8-6860-4960-90ae-d165c2530c51",
+      "name": "Fetch Company Watchlist1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trae-jobs",
         "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2224,
+        1616
+      ],
+      "id": "cb93a6ea-925f-49ed-958f-5f794dd081f0",
+      "name": "Webhook",
+      "webhookId": "7e713acf-cba2-45ce-84f9-2f12871ac478"
+    },
+    {
+      "parameters": {
+        "content": "## Linkedin job crawler \n**Trae-AI** daily search and report",
+        "height": 272,
+        "width": 976
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2096,
+        1504
+      ],
+      "typeVersion": 1,
+      "id": "aec603e2-6ab0-4df6-88b3-f06aa3474fa0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "375027cc-f61f-451d-be9f-3b188a7181ec",
+              "name": "Trae jobs",
+              "value": "={{ $json.body.jobs }}",
+              "type": "array"
+            },
+            {
+              "id": "e1a7a968-c2cc-4fb9-9f1a-ccbb7d116a85",
+              "name": "notes report",
+              "value": "={{ $json.body.source_summary.linkedin.notes }}\n\n{{ $json.body.source_summary.indeed.notes }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2432,
+        1616
+      ],
+      "id": "50774f4e-ff5a-4d9b-a1c9-2b16480bfe4c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "['Trae jobs']",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        1616
+      ],
+      "id": "6af3a77f-dbc2-4477-9a12-f3d466e5b126",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "=Location: {{ $json.location }}\nStatus: {{ $json.remote_status }}|{{ $json.source_site }}\nposting date: {{ $json.posting_date }}\n{{ $json.relevance_note }}",
+              "author": "={{ $json.company }}",
+              "color": "#2CD010",
+              "timestamp": "={{ $now }}",
+              "title": "={{ $json.title }}",
+              "url": "={{ $json.job_url }}"
+            }
+          ]
+        },
+        "files": {
+          "values": []
+        }
       },
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        1200,
-        112
+        2864,
+        1616
       ],
-      "id": "d7c9df25-6e52-4b57-87f9-6208ecc260e2",
-      "name": "send to job channel1",
-      "webhookId": "f9c723ac-58c4-47c3-8469-7dc2fd1b483a",
+      "id": "a44e339f-ba7c-4ab9-8cc7-3fd2b1285ace",
+      "name": "send jobs to channel",
+      "webhookId": "77cab878-fab6-478e-9bae-89b8957ef17d",
       "credentials": {
         "discordWebhookApi": {
           "id": "2yD6iJYs5cU49tUC",
           "name": "job opps"
         }
       }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "inputMethod": "json",
+              "json": "={{ $json.embedJson }}"
+            }
+          ]
+        },
+        "files": {
+          "values": []
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        1040
+      ],
+      "id": "957f59df-9fe1-4c69-9a87-8242a57f1a2c",
+      "name": "send no job embed",
+      "webhookId": "77cab878-fab6-478e-9bae-89b8957ef17d",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2yD6iJYs5cU49tUC",
+          "name": "job opps"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "MYz7SuH1SQYWyXfI",
+          "mode": "list",
+          "cachedResultName": "echo-base",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/MYz7SuH1SQYWyXfI"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "url": "={{ $json.url }}",
+            "location": "={{ $json.location }}",
+            "ats": "={{ $json.ats }}",
+            "posted_at": "={{ $json.posted_at }}",
+            "snippet": "={{ $json.snippet }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ats",
+              "displayName": "ats",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "posted_at",
+              "displayName": "posted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "snippet",
+              "displayName": "snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        896
+      ],
+      "id": "bfbe6a78-1f75-4037-b9c5-31386c37e776",
+      "name": "save all jobs"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "MYz7SuH1SQYWyXfI",
+          "mode": "list",
+          "cachedResultName": "echo-base",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/MYz7SuH1SQYWyXfI"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "url",
+              "keyValue": "={{ $('Keep Top 5 Jobs').item.json.url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "posted"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2752,
+        880
+      ],
+      "id": "5bc54838-a990-4e7c-9530-68187e9f0314",
+      "name": "Update job status posted"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "MYz7SuH1SQYWyXfI",
+          "mode": "list",
+          "cachedResultName": "echo-base",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/MYz7SuH1SQYWyXfI"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "isEmpty"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        1600
+      ],
+      "id": "ef627595-00e8-4388-bcf8-e17828f51619",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        928,
+        1600
+      ],
+      "id": "a688d703-55f8-4cbe-8600-3b826a0c0dbe",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "MYz7SuH1SQYWyXfI",
+          "mode": "list",
+          "cachedResultName": "echo-base",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/MYz7SuH1SQYWyXfI"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "url",
+              "keyValue": "={{ $('Limit').item.json.url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "posted"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        1600
+      ],
+      "id": "51da2565-c4ff-4597-b1ac-da8dd5d53c34",
+      "name": "Update job status posted1"
+    },
+    {
+      "parameters": {
+        "content": "## every hour on the hour \n**post per hour** post jobs left on data table before wiping ",
+        "height": 240,
+        "width": 1152,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        400,
+        1520
+      ],
+      "typeVersion": 1,
+      "id": "2f80d368-70d6-4150-9e16-eb5bcad2e9ef",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "=Location: {{ $json.location }}\nis remote: {{ $json.is_remote }}|{{ $json.ats }}\nposting date: {{ $json.posted_at }}\n{{ $json.snippet }}",
+              "author": "={{ $json.company }}",
+              "color": "#0C80EC",
+              "timestamp": "={{ $now }}",
+              "title": "={{ $json.title }}",
+              "url": "={{ $json.url }}"
+            }
+          ]
+        },
+        "files": {
+          "values": []
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        1600
+      ],
+      "id": "b8621a4e-96bd-4fa9-8b36-eda4dbd5c43c",
+      "name": "post a job",
+      "webhookId": "77cab878-fab6-478e-9bae-89b8957ef17d",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2yD6iJYs5cU49tUC",
+          "name": "job opps"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "value": "MYz7SuH1SQYWyXfI",
+          "mode": "list",
+          "cachedResultName": "echo-base",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/MYz7SuH1SQYWyXfI"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        1616
+      ],
+      "id": "058cb95e-656a-4d55-a1b2-f471f636d66e",
+      "name": "Clear a data table"
+    },
+    {
+      "parameters": {
+        "content": "## eraser\n**weekly cleaner** removes all jobs on the data table every sunday, provide spcae for ne jobs and saves storage",
+        "height": 224,
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1616,
+        1520
+      ],
+      "typeVersion": 1,
+      "id": "08d07509-1b85-4792-b5db-f2b419a5823b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1680,
+        1616
+      ],
+      "id": "14c112c2-93f7-4488-9b46-d7d570b6f9db",
+      "name": "every sunday"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        1600
+      ],
+      "id": "7b090e7d-b0e1-4617-8b49-58eceb7634b0",
+      "name": "every hour"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2944,
+        1264
+      ],
+      "id": "fd143428-f976-4e58-98b6-52dc354a48f3",
+      "name": "Wait",
+      "webhookId": "cb1721c3-315c-4516-8ee8-c9d2d940920d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c0061d-688e-44f5-9359-06fb45809589",
+              "name": "item",
+              "value": "done",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3168,
+        1264
+      ],
+      "id": "65831225-7704-4810-8537-d3fc3e6cbffc",
+      "name": "done with item"
+    },
+    {
+      "parameters": {
+        "maxItems": 2
+      },
+      "id": "560ce364-f309-45af-ba9c-4c3538af2133",
+      "name": "Keep Top 5 Jobs",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "=Location: {{ $json.location }}\nis remote: {{ $json.is_remote }}|{{ $json.ats }}\nposting date: {{ $json.posted_at }}\n{{ $json.snippet }}",
+              "author": "={{ $json.company }}",
+              "color": "#0C80EC",
+              "timestamp": "={{ $now }}",
+              "title": "={{ $json.title }}",
+              "url": "={{ $json.url }}"
+            }
+          ]
+        },
+        "files": {
+          "values": []
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        880
+      ],
+      "id": "5b839c1f-fd56-49b5-b25a-742f593268ec",
+      "name": "send top 5 jobs",
+      "webhookId": "77cab878-fab6-478e-9bae-89b8957ef17d",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2yD6iJYs5cU49tUC",
+          "name": "job opps"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a32fdb39-a51d-47a0-945f-a98ef3cb2e47",
+              "name": "Company",
+              "value": "={{ $json.Company }}",
+              "type": "string"
+            },
+            {
+              "id": "f2a8a465-68d2-47f5-ab25-c3eca7ae9847",
+              "name": "ATS",
+              "value": "={{ $json.ATS }}",
+              "type": "string"
+            },
+            {
+              "id": "18f9af85-7fe8-4faa-91c4-83052d07e8b9",
+              "name": "Slug",
+              "value": "={{ $json.Slug }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        1568
+      ],
+      "id": "5cef24fd-f12e-4bfc-aa34-489ba4ec47b1",
+      "name": "Edit Fields1",
+      "disabled": true
     },
     {
       "parameters": {},
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        176,
-        112
+        -272,
+        1568
       ],
-      "id": "1b4cb5c8-7961-4dce-8048-35c2f5f5a4bb",
-      "name": "When clicking ‘Execute workflow’"
+      "id": "1bfc2826-f7b7-4014-8d4b-7c22ca2807dc",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Keg1tBCGLvgDPAB5",
+          "mode": "list",
+          "cachedResultName": "AI Jobs Watchlist",
+          "cachedResultUrl": "/projects/nD91cjugsWezUVZZ/datatables/Keg1tBCGLvgDPAB5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $json.Company }}",
+            "ATS": "={{ $json.ATS }}",
+            "Slug": "={{ $json.Slug }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ATS",
+              "displayName": "ATS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Slug",
+              "displayName": "Slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        1568
+      ],
+      "id": "3293d771-5124-4020-ba4a-3475cd07f336",
+      "name": "Insert row",
+      "disabled": true
     }
   ],
   "connections": {
@@ -175,25 +1093,206 @@
       "main": [
         [
           {
-            "node": "Fetch Jobs from Arbeitnow",
+            "node": "Fetch Company Watchlist1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Jobs from Arbeitnow": {
+    "Loop Through Companies": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Route by ATS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by ATS": {
       "main": [
         [
           {
-            "node": "Filter: Remote + Last 24h + AI Keywords + English",
+            "node": "Fetch Ashby Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Greenhouse Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Lever Jobs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter: Remote + Last 24h + AI Keywords + English": {
+    "Fetch Greenhouse Jobs": {
+      "main": [
+        [
+          {
+            "node": "Normalize Greenhouse Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Lever Jobs": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lever Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Ashby Jobs": {
+      "main": [
+        [
+          {
+            "node": "Normalize Ashby Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Greenhouse Jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter: AI + Remote + 24h + Dedup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lever Jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter: AI + Remote + 24h + Dedup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Ashby Jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter: AI + Remote + 24h + Dedup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter: AI + Remote + 24h + Dedup": {
+      "main": [
+        [
+          {
+            "node": "Any Jobs Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Jobs Found?": {
+      "main": [
+        [
+          {
+            "node": "save all jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Embed — No Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Embed — No Jobs": {
+      "main": [
+        [
+          {
+            "node": "send no job embed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Company Watchlist1": {
+      "main": [
+        [
+          {
+            "node": "Loop Through Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "send jobs to channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send jobs to channel": {
+      "main": [
+        []
+      ]
+    },
+    "save all jobs": {
       "main": [
         [
           {
@@ -204,44 +1303,121 @@
         ]
       ]
     },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "post a job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "post a job": {
+      "main": [
+        [
+          {
+            "node": "Update job status posted1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "every sunday": {
+      "main": [
+        [
+          {
+            "node": "Clear a data table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "every hour": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send no job embed": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update job status posted": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "done with item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "done with item": {
+      "main": [
+        [
+          {
+            "node": "Loop Through Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Keep Top 5 Jobs": {
       "main": [
         [
           {
-            "node": "Build Discord Embed Payload",
+            "node": "send top 5 jobs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Discord Embed Payload": {
+    "send top 5 jobs": {
       "main": [
         [
           {
-            "node": "send to job channel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Keep Top 5 Jobs1": {
-      "main": [
-        [
-          {
-            "node": "send to job channel1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "HTTP Request": {
-      "main": [
-        [
-          {
-            "node": "Keep Top 5 Jobs1",
+            "node": "Update job status posted",
             "type": "main",
             "index": 0
           }
@@ -252,7 +1428,18 @@
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
             "type": "main",
             "index": 0
           }
@@ -260,30 +1447,170 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "D7zQTHivfsNt3lQ4",
+    "timezone": "Africa/Lagos",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "staticData": null,
+  "staticData": {
+    "node:Daily 08:00 Trigger (Africa/Lagos)": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:every sunday": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:every hour": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {
+    "every hour": [
+      {
+        "json": {
+          "timestamp": "2026-09-05T14:00:24.058-04:00",
+          "Readable date": "September 5th 2026, 2:00:24 pm",
+          "Readable time": "2:00:24 pm",
+          "Day of week": "Saturday",
+          "Year": "2026",
+          "Month": "September",
+          "Day of month": "05",
+          "Hour": "14",
+          "Minute": "00",
+          "Second": "24",
+          "Timezone": "America/New_York (UTC-04:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Daily 08:00 Trigger (Africa/Lagos)": [
+      {
+        "json": {
+          "timestamp": "2026-09-30T00:00:26.008+01:00",
+          "Readable date": "September 30th 2026, 12:00:26 am",
+          "Readable time": "12:00:26 am",
+          "Day of week": "Wednesday",
+          "Year": "2026",
+          "Month": "September",
+          "Day of month": "30",
+          "Hour": "00",
+          "Minute": "00",
+          "Second": "26",
+          "Timezone": "Africa/Lagos (UTC+01:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "Company": "Remote.com",
+          "ATS": "greenhouse",
+          "Slug": "remotecom"
+        }
+      },
+      {
+        "json": {
+          "Company": "GitHub",
+          "ATS": "greenhouse",
+          "Slug": "github"
+        }
+      },
+      {
+        "json": {
+          "Company": "Coinbase",
+          "ATS": "greenhouse",
+          "Slug": "coinbase"
+        }
+      },
+      {
+        "json": {
+          "Company": "DoorDash",
+          "ATS": "greenhouse",
+          "Slug": "doordash"
+        }
+      },
+      {
+        "json": {
+          "Company": "Superhuman",
+          "ATS": "ashby",
+          "Slug": "superhuman"
+        }
+      },
+      {
+        "json": {
+          "Company": "Hinge Health",
+          "ATS": "ashby",
+          "Slug": "hinge-health"
+        }
+      },
+      {
+        "json": {
+          "Company": "Jerry.ai",
+          "ATS": "ashby",
+          "Slug": "jerry.ai"
+        }
+      },
+      {
+        "json": {
+          "Company": "HubSpot",
+          "ATS": "lever",
+          "Slug": "hubspot"
+        }
+      },
+      {
+        "json": {
+          "Company": "Firstup",
+          "ATS": "lever",
+          "Slug": "firstup"
+        }
+      },
+      {
+        "json": {
+          "Company": "Wing Assistant",
+          "ATS": "lever",
+          "Slug": "getwingapp"
+        }
+      }
+    ]
+  },
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp",
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "ff633ceb-0813-45c7-86db-9816e596da8c",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-08-21T18:07:13.916Z",
-      "createdAt": "2026-08-21T18:07:13.916Z",
       "role": "workflow:owner",
       "workflowId": "mUy5DEMOTi1fagQE",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-08-21T18:07:13.916Z",
+      "updatedAt": "2026-08-21T18:07:13.916Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

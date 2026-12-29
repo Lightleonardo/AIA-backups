@@ -1,0 +1,217 @@
+{
+  "id": "8T9Z5vww7ecvLWuD",
+  "name": "My workflow 13",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-10-04T07:32:47.359Z",
+  "updatedAt": "2026-12-17T20:30:38.680Z",
+  "isArchived": false,
+  "versionId": "a7d27137-fb72-440c-ae38-8510570013ed",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "edcb5547-73fd-462d-a537-3ce24bea29a3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/everything?q=AIagent&from=2026-09-04&sortBy=popularity&apiKey=5b2b89ad00ca4269894cd46a2cb6530b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1033ad3f-1b79-49ba-bfa6-1faf9ca090fe",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62c2ba9f-64f4-4c0f-803d-cc04d559cc83",
+              "name": "articles",
+              "value": "={{ $json.articles }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f8d35f7e-3b1d-4105-b756-27e68e49c151",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## newapi \n**To copy** \n[specific news](https://newsapi.org/v2/everything?q=AI&from=2026-09-04&sortBy=popularity&apiKey=5b2b89ad00ca4269894cd46a2cb6530b)\n\n[country news](https://newsapi.org/v2/top-headlines?country=us&apiKey=5b2b89ad00ca4269894cd46a2cb6530b)\n\n[source news](https://newsapi.org/v2/top-headlines?sources=bbc-news&apiKey=API_KEY)",
+        "height": 304,
+        "width": 390
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "001aaee5-e1db-46c2-9b73-31cc0a3a689b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.fortyguard.com/v1/satellite",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sat\": {\n    \"latitude\": 41.84632807720175,\n    \"longitude\": -87.74329628220852\n  },\n  \"date_time\": {\n    \"start_date\": \"2024-07-15\",\n    \"start_time\": \"14:00\",\n    \"filter_type\": 1\n  },\n  \"granularity\": 80\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        -144
+      ],
+      "id": "6d66080d-c6f2-47ae-8efc-6e9c8e5be078",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OpvS4YhWbPHGRzoJ",
+          "name": "Temperature Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "post-test",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "98bfebe6-3c14-4a0a-ac8c-ef6927984032",
+      "name": "Webhook",
+      "webhookId": "636352c1-2ac9-4246-a949-5b8e6749eb78"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {
+    "HTTP Request1": [
+      {
+        "json": {
+          "error": false,
+          "status_code": 200,
+          "message": "Satellite Segmentation Submitted Successfully",
+          "data": {
+            "activity_id": "ce7f26bf-cd78-47c3-be37-3cfd2aac8e59"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "x-forwarded-for": "102.91.105.68,34.232.9.233, 102.91.105.68",
+            "x-forwarded-proto": "https",
+            "x-forwarded-port": "443",
+            "host": "lightopara-automation-agency.hf.space",
+            "x-amzn-trace-id": "Root=1-6b24464d-51ad907b6a98e43407765658",
+            "content-length": "43",
+            "user-agent": "PostmanRuntime/2.21.0",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "34.232.9.233",
+            "cf-ipcountry": "US",
+            "cf-ray": "a6b8af006dbcc688-EWR",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-warp-tag-id": "eae7e5bc-3395-4a7b-b20d-ef1b0e6def93",
+            "content-type": "text/plain",
+            "postman-token": "ea53049c-567b-453c-a7d1-42c83f94ff65",
+            "x-forwarded-host": "n8n.aiaagency.dpdns.org",
+            "x-request-id": "16Qhb7, 16Qhb7",
+            "x-ip-token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpcCI6IjEwMi45MS4xMDUuNjgiLCJ1c2VyIjpudWxsLCJ1dWlkIjpudWxsLCJlcnJvciI6bnVsbCwiZXhwIjoxNzk3NTM5NDY1fQ.jWk4_B-UPDYebJz2ghWwiMpiec_ebSLS4gHoPnI2dSc",
+            "x-direct-url": "https://lightopara-automation-agency.hf.space/--replicas/xwtw9/webhook/post-test"
+          },
+          "params": {},
+          "query": {},
+          "body": "Its Light Leo \r\nfrom the outside looking in",
+          "webhookUrl": "https://n8n.aiaagency.dpdns.org/webhook/post-test",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "8T9Z5vww7ecvLWuD",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-10-04T07:32:47.359Z",
+      "updatedAt": "2026-10-04T07:32:47.359Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

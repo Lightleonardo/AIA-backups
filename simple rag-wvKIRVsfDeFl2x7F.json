@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-24T16:54:11.712Z",
-  "createdAt": "2026-05-25T19:52:15.969Z",
   "id": "wvKIRVsfDeFl2x7F",
   "name": "simple rag",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-05-25T19:52:15.969Z",
+  "updatedAt": "2026-08-24T16:54:11.712Z",
   "isArchived": false,
+  "versionId": "e29bc00f-ae31-4b97-86b1-a074be1f6cef",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -383,27 +386,25 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {},
-  "versionId": "e29bc00f-ae31-4b97-86b1-a074be1f6cef",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-05-25T19:52:15.969Z",
-      "createdAt": "2026-05-25T19:52:15.969Z",
       "role": "workflow:owner",
       "workflowId": "wvKIRVsfDeFl2x7F",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-05-25T19:52:15.969Z",
+      "updatedAt": "2026-05-25T19:52:15.969Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

@@ -1,0 +1,81 @@
+{
+  "id": "gtrNSQseirlkPkFN",
+  "name": "My workflow 7",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-09-05T19:06:14.806Z",
+  "updatedAt": "2026-09-09T13:59:00.818Z",
+  "isArchived": true,
+  "versionId": "7fbfd0d0-86c9-47f4-b2e8-3df8a2beb4ef",
+  "triggerCount": 0,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7a155252-b803-4a6e-a80c-e1c7f5cedc6d",
+      "name": "Webhook",
+      "webhookId": "0f4bb4b9-18e4-49d1-abeb-3b7867789884"
+    },
+    {
+      "parameters": {
+        "organizationId": "6a464db5836a31dbca5dae67"
+      },
+      "type": "@bufferapp/n8n-nodes-buffer.buffer",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "edba0eb9-b8ba-4cb4-9843-051977dc3b67",
+      "name": "Create an idea",
+      "credentials": {
+        "bufferApi": {
+          "id": "JwlQaHLmVplDQvVo",
+          "name": "Light opara"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create an idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "gtrNSQseirlkPkFN",
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-09-05T19:06:14.806Z",
+      "updatedAt": "2026-09-05T19:06:14.806Z"
+    }
+  ],
+  "activeVersion": null,
+  "error": "The resource you are requesting could not be found"
+}

@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-05-25T16:37:00.491Z",
-  "createdAt": "2026-05-25T13:47:36.885Z",
   "id": "MUV3ttY7y1TU6lDx",
   "name": "whataspp testing",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-05-25T13:47:36.885Z",
+  "updatedAt": "2026-05-25T16:37:00.491Z",
   "isArchived": false,
+  "versionId": "0451f885-99cb-4439-a4e9-6fa012ea2fa6",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -86,25 +89,23 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "0451f885-99cb-4439-a4e9-6fa012ea2fa6",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-05-25T13:47:36.885Z",
-      "createdAt": "2026-05-25T13:47:36.885Z",
       "role": "workflow:owner",
       "workflowId": "MUV3ttY7y1TU6lDx",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-05-25T13:47:36.885Z",
+      "updatedAt": "2026-05-25T13:47:36.885Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }

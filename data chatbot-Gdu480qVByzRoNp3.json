@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-08-07T10:13:37.537Z",
-  "createdAt": "2026-06-16T20:03:15.518Z",
   "id": "Gdu480qVByzRoNp3",
   "name": "data chatbot",
   "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-06-16T20:03:15.518Z",
+  "updatedAt": "2026-08-07T10:13:37.537Z",
   "isArchived": false,
+  "versionId": "5ad0852b-bfa0-4720-a19e-a5dbc1430139",
+  "triggerCount": 0,
   "nodes": [
     {
       "parameters": {
@@ -769,26 +772,24 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
   "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "5ad0852b-bfa0-4720-a19e-a5dbc1430139",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "meta": null,
+  "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-06-16T20:03:15.518Z",
-      "createdAt": "2026-06-16T20:03:15.518Z",
       "role": "workflow:owner",
       "workflowId": "Gdu480qVByzRoNp3",
-      "projectId": "nD91cjugsWezUVZZ"
+      "projectId": "nD91cjugsWezUVZZ",
+      "createdAt": "2026-06-16T20:03:15.518Z",
+      "updatedAt": "2026-06-16T20:03:15.518Z"
     }
   ],
-  "activeVersion": null,
-  "tags": []
+  "activeVersion": null
 }
